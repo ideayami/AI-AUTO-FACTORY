@@ -24,9 +24,9 @@ test('Phase 2: タスク追加・状態変更と承認管理がある', () => {
   assert.match(main, /承認しても処理が自動実行されることはありません/);
 });
 
-test('保存先がブラウザ内のみであることを明示し、JSON書き出し・読み込みがある', () => {
-  assert.match(main, /保存先はこのブラウザ内のみ/);
-  assert.match(main, /開発も自動では開始しません/);
+test('保存先を明示し、JSON書き出し・読み込みがある', () => {
+  assert.match(main, /共有保存/);
+  assert.match(main, /開発が自動開始することはありません/);
   assert.ok(main.includes('プロジェクトJSONを書き出す'));
   assert.ok(main.includes('プロジェクトJSONを読み込む'));
 });
