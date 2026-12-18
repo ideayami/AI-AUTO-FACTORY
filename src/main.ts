@@ -25,6 +25,8 @@ interface Project {
   tasks?: Array<{ title: string; agent: string; priority: string; status: string }>;
   approvals?: Array<{ id: string; type: string; title: string; status: '待機中' | '承認済み' | '却下'; createdAt: string; decidedAt?: string }>;
   tests?: Array<{ at: string; type: string; status: string; report: string }>;
+  publishChecks?: Record<string, boolean>;
+  maintenance?: Array<{ at: string; type: string; title: string; status: string }>;
 }
 
 const STORAGE_KEY = 'ai-auto-factory:projects';
@@ -186,9 +188,25 @@ function renderDashboard(): void {
     card.append(el('p', 'stat-value', String(value)), el('p', 'stat-label', label));
     stats.append(card);
   }
-  page.append(stats, el('h2', '', 'プロジェクト一覧'));
+  page.append(stats, el('h2', '', 'プロジェクト一覧（複数プロジェクト管理）'));
+  const filterRow = el('div', 'row');
+  const searchInput = el('input', 'input');
+  searchInput.placeholder = 'プロジェクト名・アイデアで検索';
+  const statusFilter = el('select', 'input inline-input');
+  for (const st of ['すべて', '企画中', '開発中', 'テスト中', '公開中', '停止中']) {
+    const opt = el('option', '', st); opt.value = st; statusFilter.append(opt);
+  }
+  filterRow.append(searchInput, statusFilter);
+  page.append(filterRow);
   const list = el('div', 'card-grid');
-  for (const project of projects) {
+  const renderList = (): void => {
+    list.replaceChildren();
+    const q = searchInput.value.trim();
+    const filtered = projects.filter((p) =>
+      (statusFilter.value === 'すべて' || p.status === statusFilter.value) &&
+      (q === '' || p.name.includes(q) || p.idea.includes(q)));
+    if (filtered.length === 0) list.append(el('p', '', '条件に合うプロジェクトがありません。'));
+    for (const project of filtered) {
     const card = el('article', 'card');
     const link = el('a', 'chip', '詳細を見る');
     link.href = `#/project/${project.id}`;
@@ -199,8 +217,20 @@ function renderDashboard(): void {
       link,
     );
     list.append(card);
+    }
+  };
+  searchInput.addEventListener('input', renderList);
+  statusFilter.addEventListener('change', renderList);
+  renderList();
+  page.append(list, el('h2', '', '最近の作業履歴'));
+  const history = el('div', 'card');
+  const allLogs = projects.flatMap((p) => p.logs.map((log) => ({ ...log, project: p.name })))
+    .sort((a, b) => b.at.localeCompare(a.at)).slice(0, 10);
+  for (const log of allLogs) {
+    history.append(el('p', 'meta', `${log.at}／${log.project}／${log.agent}／${log.action}／${log.result}`));
   }
-  page.append(list);
+  if (allLogs.length === 0) history.append(el('p', '', '作業履歴はまだありません。'));
+  page.append(history);
   root.replaceChildren(page);
 }
 
@@ -441,6 +471,79 @@ function renderProject(id: string): void {
   });
   instructionCard.append(instructionBody, copyButton);
   page.append(instructionCard);
+
+  page.append(el('h2', '', '公開前チェック（Phase 5）'),
+    el('p', 'lead', 'ビルド成功・テスト成功・必須機能の動作確認・セキュリティ確認・秘密情報の漏えい確認・無料利用条件の確認を終えてから、承認を経て公開します。'));
+  const publishCard = el('div', 'card');
+  const checks = ['ビルド成功', 'テスト成功', '必須機能の動作確認', 'セキュリティ確認', '秘密情報の漏えい確認', '公開先の無料利用条件確認'];
+  project.publishChecks = project.publishChecks ?? {};
+  for (const check of checks) {
+    const row = el('label', 'row');
+    const box = el('input', '');
+    box.type = 'checkbox';
+    box.checked = project.publishChecks[check] === true;
+    box.addEventListener('change', () => {
+      project.publishChecks = project.publishChecks ?? {};
+      project.publishChecks[check] = box.checked;
+      project.logs.unshift({ at: todayJst(), agent: '統括AI', action: `公開前チェック「${check}」を${box.checked ? '完了' : '未完了'}に変更`, result: '記録済み' });
+      project.updatedAt = todayJst(); saveProjects(projects); renderProject(project.id);
+    });
+    row.append(box, el('span', '', check));
+    publishCard.append(row);
+  }
+  const doneCount = checks.filter((c) => project.publishChecks?.[c]).length;
+  publishCard.append(el('p', 'meta', `公開前チェック: ${doneCount}／${checks.length} 完了${project.deployUrl ? `／公開URL: ${project.deployUrl}` : ''}`));
+  page.append(publishCard);
+
+  page.append(el('h2', '', '自動改善・保守（Phase 7）'),
+    el('p', 'lead', '公開後のエラー管理・改善提案・バージョン管理・保守タスクを記録します。本番への修正はテストと承認を通します。'));
+  const maintenanceCard = el('div', 'card');
+  for (const item of project.maintenance ?? []) {
+    maintenanceCard.append(el('p', 'meta', `${item.at}／${item.type}／${item.title}／${item.status}`));
+  }
+  if (!project.maintenance || project.maintenance.length === 0) {
+    maintenanceCard.append(el('p', '', '保守項目はまだありません。'));
+  }
+  const maintenanceForm = el('form', 'row');
+  const maintenanceType = el('select', 'input inline-input');
+  for (const t of ['エラー', '改善提案', 'バージョン', 'ライブラリ更新', '保守タスク']) {
+    const opt = el('option', '', t); opt.value = t; maintenanceType.append(opt);
+  }
+  const maintenanceTitle = el('input', 'input');
+  maintenanceTitle.required = true;
+  maintenanceTitle.placeholder = '内容（例：表示崩れの修正）';
+  const maintenanceAdd = el('button', 'button secondary', '保守項目を追加');
+  maintenanceAdd.type = 'submit';
+  maintenanceForm.append(maintenanceType, maintenanceTitle, maintenanceAdd);
+  maintenanceForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    project.maintenance = project.maintenance ?? [];
+    project.maintenance.unshift({ at: todayJst(), type: maintenanceType.value, title: maintenanceTitle.value.trim(), status: '待機中' });
+    project.logs.unshift({ at: todayJst(), agent: '保守AI', action: `保守項目「${maintenanceTitle.value.trim()}」を追加`, result: '記録済み' });
+    project.updatedAt = todayJst(); saveProjects(projects); renderProject(project.id);
+  });
+  maintenanceCard.append(maintenanceForm);
+  page.append(maintenanceCard);
+
+  page.append(el('h2', '', 'AI担当の連携（Phase 8）'),
+    el('p', 'lead', '統括AIが企画・要件定義・設計・UI設計・開発・レビュー・テスト・保守の各担当へ作業を割り振ります。重要な操作の承認はユーザーが行います。'));
+  const agentCard = el('div', 'card');
+  const agents: Array<[string, string]> = [
+    ['統括AI', '工程管理・検証・公開・報告'],
+    ['企画AI', 'アイデア分析・企画書・市場調査（事実と推測を分ける）'],
+    ['要件定義AI', '機能・非機能要件、受け入れ条件'],
+    ['設計AI', 'システム・DB・API設計'],
+    ['UI設計AI', '画面構成・スマホ対応・アクセシビリティ'],
+    ['開発AI', 'コード作成・修正'],
+    ['レビューAI', '設計整合性・セキュリティ・保守性確認'],
+    ['テストAI', '自動テスト・不具合の再現条件整理'],
+    ['保守AI', 'エラー分析・改善提案・次期バージョン企画'],
+  ];
+  for (const [name, role] of agents) {
+    const assigned = (project.tasks ?? []).filter((t) => t.agent === name && t.status !== '完了').length;
+    agentCard.append(el('p', 'meta', `${name}：${role}／未完了タスク ${assigned}件`));
+  }
+  page.append(agentCard);
   root.replaceChildren(page);
 }
 
