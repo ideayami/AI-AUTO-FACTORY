@@ -79,7 +79,8 @@ function downloadFile(filename: string, content: string, type = 'text/plain;char
   URL.revokeObjectURL(url);
 }
 
-const STORAGE_NOTICE = '保存先について: 現在の保存先はこのブラウザ内のみです。入力内容は自動では共有されず、開発も自動では開始しません。共有保存への移行までは、プロジェクト詳細の「JSONを書き出す」で書き出したファイルを渡してください。';
+const API_BASE = 'https://ai-auto-factory-api.ideayami1021-292.workers.dev';
+const STORAGE_NOTICE = '保存先について: 新規プロジェクトは共有保存（サーバー）にも登録され、複数端末で確認できます。詳細な成果物・タスク等はこのブラウザ内に保存されます。入力だけで開発が自動開始することはありません。';
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K, className = '', text?: string,
@@ -231,7 +232,23 @@ function renderDashboard(): void {
     history.append(el('p', 'meta', `${log.at}／${log.project}／${log.agent}／${log.action}／${log.result}`));
   }
   if (allLogs.length === 0) history.append(el('p', '', '作業履歴はまだありません。'));
-  page.append(history);
+  page.append(history, el('h2', '', '共有保存のプロジェクト'));
+  const shared = el('div', 'card');
+  shared.append(el('p', 'meta', '共有保存から読み込み中です。'));
+  page.append(shared);
+  void fetch(`${API_BASE}/api/projects`)
+    .then((res) => res.json() as Promise<{ projects?: Array<{ name: string; idea: string; status: string; created_at: string }> }>)
+    .then((data) => {
+      shared.replaceChildren();
+      const items = data.projects ?? [];
+      if (items.length === 0) shared.append(el('p', '', '共有保存のプロジェクトはまだありません。'));
+      for (const item of items) {
+        shared.append(el('p', 'meta', `${item.name}／${item.status}／${item.created_at}／${item.idea}`));
+      }
+    })
+    .catch(() => {
+      shared.replaceChildren(el('p', '', '共有保存を読み込めませんでした。時間をおいて再読み込みしてください。'));
+    });
   root.replaceChildren(page);
 }
 
@@ -274,6 +291,11 @@ function renderNew(): void {
     };
     projects.unshift(project);
     saveProjects(projects);
+    void fetch(`${API_BASE}/api/projects`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: project.name, idea: project.idea }),
+    }).catch(() => undefined);
     location.hash = `#/project/${project.id}`;
   });
   page.append(form);
