@@ -1,5 +1,5 @@
 /**
- * AI AUTO FACTORY Phase 1：基盤・ダッシュボード・プロジェクト管理。
+ * AI AUTO FACTORY Phase 1〜2：基盤・プロジェクト管理・企画/要件/設計の成果物とタスク・承認管理。
  * データはブラウザ内保存。複数端末共有が必要になった段階でD1へ移行する。
  */
 import './style.css';
@@ -21,6 +21,9 @@ interface Project {
   createdAt: string;
   updatedAt: string;
   logs: Array<{ at: string; agent: string; action: string; result: string }>;
+  documents?: Array<{ type: string; title: string; content: string; createdAt: string; updatedAt?: string }>;
+  tasks?: Array<{ title: string; agent: string; priority: string; status: string }>;
+  approvals?: Array<{ id: string; type: string; title: string; status: '待機中' | '承認済み' | '却下'; createdAt: string; decidedAt?: string }>;
 }
 
 const STORAGE_KEY = 'ai-auto-factory:projects';
@@ -43,7 +46,7 @@ const SEED: Project[] = [
     idea: '日本全国の社会問題・地域課題・統計データを可視化し、将来シミュレーションができる公開プラットフォーム',
     status: '公開中',
     phaseIndex: 9,
-    deployUrl: 'https://ideayami.github.io/JAPAN-FUTURE-LAB/',
+    deployUrl: '',
     createdAt: '2026-12-16',
     updatedAt: '2026-12-18',
     logs: [{ at: '2026-12-18', agent: '統括AI', action: '随時改善の仕組みを設定', result: '完了' }],
@@ -64,6 +67,15 @@ function loadProjects(): Project[] {
 function saveProjects(projects: Project[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
 }
+
+function downloadFile(filename: string, content: string, type = 'text/plain;charset=utf-8'): void {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+const STORAGE_NOTICE = '保存先について: 現在の保存先はこのブラウザ内のみです。入力内容は自動では共有されず、開発も自動では開始しません。共有保存への移行までは、プロジェクト詳細の「JSONを書き出す」で書き出したファイルを渡してください。';
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K, className = '', text?: string,
@@ -95,6 +107,42 @@ app.innerHTML = `
 `;
 const root = document.querySelector<HTMLDivElement>('#page-root')!;
 
+
+function todayJst(): string {
+  return new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+}
+
+function generateDocuments(project: Project): NonNullable<Project['documents']> {
+  const date = todayJst();
+  return [
+    {
+      type: '企画書', title: `${project.name} 企画書`, createdAt: date,
+      content: `■ サービス概要\n${project.idea}\n\n■ 想定ユーザー\nアイデア入力内容から整理する（要確認）。\n\n■ 必要機能（MVP候補）\n・アイデアの核となる検索・登録・表示機能\n・管理・承認機能\n\n■ 差別化ポイント\n類似サービス調査は事実と推測を分けて別途記録する。\n\n■ 収益化の検討\n将来的な検討事項。導入前に規約・費用・法的要件を確認する。`,
+    },
+    {
+      type: '要件定義書', title: `${project.name} 要件定義書`, createdAt: date,
+      content: `■ 機能要件\n${project.idea}\n\n■ 非機能要件\n・完全無料運用（有料API・従量課金・自動チャージなし）\n・無料枠超過時は停止\n・スマホ・PC両対応\n\n■ セキュリティ要件\n・入力値検証、XSS対策、秘密情報の非公開\n・本番公開・削除・破壊的変更は承認必須\n\n■ 受け入れ条件\n・主要導線が実際に動作すること\n・テストを通してから公開すること`,
+    },
+    {
+      type: '設計書', title: `${project.name} 設計書`, createdAt: date,
+      content: `■ システム構成\n統括AIが工程を管理し、企画・設計・開発・レビュー・テスト担当AIが役割分担する。\n\n■ 技術方針\n無料枠の範囲で構築する。採用サービスは導入前に公式情報で無料条件を確認する。\n\n■ DB・API\n必要になった段階で設計し、秘密情報はフロントエンドに埋め込まない。\n\n■ テスト方針\n自動テストと実ブラウザ確認を通してから公開する。`,
+    },
+  ];
+}
+
+function generateTasks(): NonNullable<Project['tasks']> {
+  return [
+    { title: '企画書の確認・修正', agent: '企画AI', priority: '高', status: '待機中' },
+    { title: '要件定義の確定', agent: '要件定義AI', priority: '高', status: '待機中' },
+    { title: 'システム・DB・API設計', agent: '設計AI', priority: '高', status: '待機中' },
+    { title: 'UI・UX設計', agent: 'UI設計AI', priority: '中', status: '待機中' },
+    { title: 'MVP実装', agent: '開発AI', priority: '高', status: '待機中' },
+    { title: 'コードレビュー', agent: 'レビューAI', priority: '中', status: '待機中' },
+    { title: '自動テスト・動作確認', agent: 'テストAI', priority: '高', status: '待機中' },
+    { title: '公開前チェックと承認', agent: '統括AI', priority: '高', status: '待機中' },
+  ];
+}
+
 function renderDashboard(): void {
   const projects = loadProjects();
   const page = el('section', '');
@@ -102,6 +150,29 @@ function renderDashboard(): void {
     el('h1', '', 'ダッシュボード'),
     el('p', 'lead', 'アイデアから企画・設計・開発・テスト・公開まで、AI開発チームの工程を一元管理します。'),
   );
+  const notice = el('div', 'card notice');
+  notice.append(el('p', '', STORAGE_NOTICE));
+  const importLabel = el('label', 'field');
+  const importInput = el('input', 'input');
+  importInput.type = 'file'; importInput.accept = 'application/json,.json';
+  importInput.addEventListener('change', async () => {
+    const file = importInput.files?.[0]; if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text()) as unknown;
+      const incoming = (Array.isArray(parsed) ? parsed : [parsed]) as Project[];
+      const valid = incoming.filter((x) => x && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.idea === 'string');
+      if (valid.length === 0) throw new Error('invalid');
+      const current = loadProjects();
+      for (const item of valid) {
+        const i = current.findIndex((x) => x.id === item.id);
+        if (i >= 0) current[i] = item; else current.unshift(item);
+      }
+      saveProjects(current); renderDashboard();
+    } catch { notice.append(el('p', 'meta', '読み込みに失敗しました。書き出したJSONファイルを選んでください。')); }
+  });
+  importLabel.append(el('span', '', 'プロジェクトJSONを読み込む'), importInput);
+  notice.append(importLabel);
+  page.append(notice);
   const stats = el('div', 'card-grid');
   const counts: Array<[string, number]> = [
     ['プロジェクト数', projects.length],
@@ -136,7 +207,8 @@ function renderNew(): void {
   const page = el('section', '');
   page.append(
     el('h1', '', '新規プロジェクト作成'),
-    el('p', 'lead', '作りたいシステムやサービスのアイデアを入力してください。企画・要件定義・設計はAI開発チームが段階的に進めます。'),
+    el('p', 'lead', '作りたいシステムやサービスのアイデアを入力してください。作成後はプロジェクト詳細で企画書・要件定義書・設計書と開発タスクを作成できます。入力だけで開発が自動開始することはありません。'),
+    el('p', 'card notice', STORAGE_NOTICE),
   );
   const form = el('form', 'form');
   const nameInput = el('input', 'input');
@@ -197,7 +269,10 @@ function renderProject(id: string): void {
     a.rel = 'noopener noreferrer';
     page.append(a);
   }
-  page.append(el('h2', '', '開発進捗'));
+  const exportBtn = el('button', 'button secondary', 'プロジェクトJSONを書き出す');
+  exportBtn.type = 'button';
+  exportBtn.addEventListener('click', () => downloadFile(`${project.id}.json`, JSON.stringify(project, null, 2), 'application/json'));
+  page.append(el('p', 'card notice', STORAGE_NOTICE), exportBtn, el('h2', '', '開発進捗'));
   const progress = el('div', 'card');
   PHASES.forEach((phase, index) => {
     const state = index < project.phaseIndex ? '完了' : index === project.phaseIndex ? '作業中' : '待機中';
@@ -208,7 +283,119 @@ function renderProject(id: string): void {
   for (const log of project.logs) {
     logs.append(el('p', 'meta', `${log.at}／${log.agent}／${log.action}／${log.result}`));
   }
-  page.append(logs);
+  page.append(logs, el('h2', '', '成果物（企画書・要件定義書・設計書）'));
+  if (project.documents && project.documents.length > 0) {
+    for (const doc of project.documents) {
+      const card = el('article', 'card');
+      const editor = el('textarea', 'input doc-edit');
+      editor.rows = 14; editor.value = doc.content;
+      editor.setAttribute('aria-label', `${doc.type}の本文`);
+      const save = el('button', 'button secondary', '保存する'); save.type = 'button';
+      save.addEventListener('click', () => {
+        doc.content = editor.value; doc.updatedAt = todayJst(); project.updatedAt = todayJst();
+        project.logs.unshift({ at: todayJst(), agent: '統括AI', action: `${doc.type}を編集・保存`, result: '完了' });
+        saveProjects(projects); renderProject(project.id);
+      });
+      const dl = el('button', 'button secondary', 'Markdownをダウンロード'); dl.type = 'button';
+      dl.addEventListener('click', () => downloadFile(`${project.name}-${doc.type}.md`, `# ${doc.title}\n\n${editor.value}\n`, 'text/markdown;charset=utf-8'));
+      const actions = el('div', 'row'); actions.append(save, dl);
+      card.append(el('h3', '', `${doc.type}：${doc.title}`),
+        el('p', 'meta', `作成: ${doc.createdAt}${doc.updatedAt ? `／更新: ${doc.updatedAt}` : ''}`), editor, actions);
+      page.append(card);
+    }
+  } else {
+    const generate = el('button', 'button', '企画書・要件定義書・設計書と開発タスクを作成');
+    generate.type = 'button';
+    generate.addEventListener('click', () => {
+      project.documents = generateDocuments(project);
+      project.tasks = generateTasks();
+      project.phaseIndex = Math.max(project.phaseIndex, 1);
+      project.updatedAt = todayJst();
+      project.logs.unshift({ at: todayJst(), agent: '企画AI', action: '企画書・要件定義書・設計書・開発タスクを作成', result: '完了' });
+      saveProjects(projects);
+      renderProject(project.id);
+    });
+    page.append(el('p', '', 'まだ成果物がありません。アイデアから企画書・要件定義書・設計書と開発タスクを作成できます。'), generate);
+  }
+  page.append(el('h2', '', '開発タスク'));
+  const taskCard = el('div', 'card');
+  if (project.tasks && project.tasks.length > 0) {
+    for (const task of project.tasks) {
+      const row = el('div', 'row task-row');
+      const status = el('select', 'input inline-input');
+      for (const st of ['待機中', '作業中', '完了', '停止中']) {
+        const opt = el('option', '', st); opt.value = st; opt.selected = task.status === st; status.append(opt);
+      }
+      status.setAttribute('aria-label', `${task.title}の状態`);
+      status.addEventListener('change', () => {
+        task.status = status.value; project.updatedAt = todayJst();
+        project.logs.unshift({ at: todayJst(), agent: task.agent, action: `タスク「${task.title}」を${status.value}に変更`, result: '記録済み' });
+        saveProjects(projects); renderProject(project.id);
+      });
+      row.append(el('span', '', `${task.title}／担当: ${task.agent}／優先度: ${task.priority}`), status);
+      taskCard.append(row);
+    }
+  } else {
+    taskCard.append(el('p', '', 'タスクはまだありません。下のフォームから追加できます。'));
+  }
+  const taskForm = el('form', 'row');
+  const taskTitle = el('input', 'input'); taskTitle.required = true; taskTitle.placeholder = '新しいタスク名';
+  const taskAgent = el('select', 'input inline-input');
+  for (const a of ['統括AI', '企画AI', '要件定義AI', '設計AI', 'UI設計AI', '開発AI', 'レビューAI', 'テストAI', '保守AI']) {
+    const opt = el('option', '', a); opt.value = a; taskAgent.append(opt);
+  }
+  const taskPriority = el('select', 'input inline-input');
+  for (const pr of ['高', '中', '低']) { const opt = el('option', '', pr); opt.value = pr; taskPriority.append(opt); }
+  const taskAdd = el('button', 'button secondary', 'タスクを追加'); taskAdd.type = 'submit';
+  taskForm.append(taskTitle, taskAgent, taskPriority, taskAdd);
+  taskForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    project.tasks = project.tasks ?? [];
+    project.tasks.push({ title: taskTitle.value.trim(), agent: taskAgent.value, priority: taskPriority.value, status: '待機中' });
+    project.updatedAt = todayJst(); saveProjects(projects); renderProject(project.id);
+  });
+  taskCard.append(taskForm);
+  page.append(taskCard);
+
+  page.append(el('h2', '', '承認管理'),
+    el('p', 'lead', '本番公開・データ削除・破壊的変更・課金リスクのある操作は承認必須です。ここで承認しても処理が自動実行されることはありません。実行は承認後に別途行い、結果を作業ログに記録します。'));
+  const approvalCard = el('div', 'card');
+  for (const ap of project.approvals ?? []) {
+    const row = el('div', 'row task-row');
+    row.append(el('span', '', `${ap.type}：${ap.title}／${ap.status}／依頼: ${ap.createdAt}${ap.decidedAt ? `／判定: ${ap.decidedAt}` : ''}`));
+    if (ap.status === '待機中') {
+      for (const decision of ['承認済み', '却下'] as const) {
+        const btn = el('button', 'button secondary', decision === '承認済み' ? '承認する' : '却下する');
+        btn.type = 'button';
+        btn.addEventListener('click', () => {
+          ap.status = decision; ap.decidedAt = todayJst(); project.updatedAt = todayJst();
+          project.logs.unshift({ at: todayJst(), agent: '統括AI', action: `承認リクエスト「${ap.title}」を${decision}として記録`, result: '記録済み' });
+          saveProjects(projects); renderProject(project.id);
+        });
+        row.append(btn);
+      }
+    }
+    approvalCard.append(row);
+  }
+  if (!project.approvals || project.approvals.length === 0) {
+    approvalCard.append(el('p', '', '承認リクエストはまだありません。'));
+  }
+  const apForm = el('form', 'row');
+  const apType = el('select', 'input inline-input');
+  for (const t of ['本番公開', 'データ削除', '破壊的変更', '課金リスク', 'その他']) {
+    const opt = el('option', '', t); opt.value = t; apType.append(opt);
+  }
+  const apTitle = el('input', 'input'); apTitle.required = true; apTitle.placeholder = '承認してほしい内容（例：v1.0を本番公開）';
+  const apAdd = el('button', 'button secondary', '承認リクエストを作成'); apAdd.type = 'submit';
+  apForm.append(apType, apTitle, apAdd);
+  apForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    project.approvals = project.approvals ?? [];
+    project.approvals.unshift({ id: `approval-${Date.now()}`, type: apType.value, title: apTitle.value.trim(), status: '待機中', createdAt: todayJst() });
+    project.updatedAt = todayJst(); saveProjects(projects); renderProject(project.id);
+  });
+  approvalCard.append(apForm);
+  page.append(approvalCard);
   root.replaceChildren(page);
 }
 
