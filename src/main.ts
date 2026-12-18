@@ -24,6 +24,7 @@ interface Project {
   documents?: Array<{ type: string; title: string; content: string; createdAt: string; updatedAt?: string }>;
   tasks?: Array<{ title: string; agent: string; priority: string; status: string }>;
   approvals?: Array<{ id: string; type: string; title: string; status: '待機中' | '承認済み' | '却下'; createdAt: string; decidedAt?: string }>;
+  tests?: Array<{ at: string; type: string; status: string; report: string }>;
 }
 
 const STORAGE_KEY = 'ai-auto-factory:projects';
@@ -396,6 +397,50 @@ function renderProject(id: string): void {
   });
   approvalCard.append(apForm);
   page.append(approvalCard);
+
+  page.append(el('h2', '', 'テスト結果・修正工程'),
+    el('p', 'lead', 'テスト失敗は分類して修正し、再テスト結果を記録します。修正回数には上限を設け、無限ループを防ぎます。'));
+  const testCard = el('div', 'card');
+  for (const t of project.tests ?? []) {
+    testCard.append(el('p', 'meta', `${t.at}／${t.type}／${t.status}／${t.report}`));
+  }
+  if (!project.tests || project.tests.length === 0) testCard.append(el('p', '', 'テスト結果はまだ記録されていません。'));
+  const testForm = el('form', 'row');
+  const testType = el('select', 'input inline-input');
+  for (const t of ['単体テスト', '結合テスト', 'APIテスト', '画面動作テスト', '異常系テスト']) {
+    const opt = el('option', '', t); opt.value = t; testType.append(opt);
+  }
+  const testStatus = el('select', 'input inline-input');
+  for (const st of ['成功', '失敗', '一部失敗', '実行不能']) {
+    const opt = el('option', '', st); opt.value = st; testStatus.append(opt);
+  }
+  const testReport = el('input', 'input'); testReport.required = true;
+  testReport.placeholder = '結果の詳細（失敗時は分類と再現条件）';
+  const testAdd = el('button', 'button secondary', 'テスト結果を記録'); testAdd.type = 'submit';
+  testForm.append(testType, testStatus, testReport, testAdd);
+  testForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    project.tests = project.tests ?? [];
+    project.tests.unshift({ at: todayJst(), type: testType.value, status: testStatus.value, report: testReport.value.trim() });
+    project.logs.unshift({ at: todayJst(), agent: 'テストAI', action: `${testType.value}の結果を記録`, result: testStatus.value });
+    project.updatedAt = todayJst(); saveProjects(projects); renderProject(project.id);
+  });
+  testCard.append(testForm);
+  page.append(testCard);
+
+  page.append(el('h2', '', 'AIへの作業指示テンプレート'),
+    el('p', 'lead', '開発担当AIへ渡す標準指示文を作成します。コピーして作業依頼に使えます。'));
+  const instructionCard = el('div', 'card');
+  const instructionBody = el('pre', 'doc-body',
+    `【プロジェクト】${project.name}\n【目的】${project.idea}\n【実装条件】完全無料。有料API・従量課金・自動チャージ・カード登録必須サービスを使わない。無料枠超過時は停止。\n【完了条件】主要導線が実際に動作し、テストを通すこと。\n【注意事項】既存機能を壊さない。秘密情報を出力しない。不明点は推測で進めない。\n【報告】変更ファイル／実装内容／テスト結果／未解決事項／次の作業`);
+  const copyButton = el('button', 'button secondary', '指示文をコピー');
+  copyButton.type = 'button';
+  copyButton.addEventListener('click', () => {
+    void navigator.clipboard.writeText(instructionBody.textContent ?? '');
+    copyButton.textContent = 'コピーしました';
+  });
+  instructionCard.append(instructionBody, copyButton);
+  page.append(instructionCard);
   root.replaceChildren(page);
 }
 
