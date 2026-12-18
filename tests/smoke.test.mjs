@@ -2,8 +2,35 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+const main = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
+const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
 test('設計書が存在し無料条件を含む', () => {
   const design = readFileSync(new URL('../docs/design.md', import.meta.url), 'utf8');
   assert.match(design, /完全無料|無料枠/);
   assert.match(design, /承認/);
+});
+
+test('Phase 2: 成果物の作成・編集・保存・ダウンロードがある', () => {
+  for (const word of ['企画書', '要件定義書', '設計書', '保存する', 'Markdownをダウンロード']) {
+    assert.ok(main.includes(word), word);
+  }
+});
+
+test('Phase 2: タスク追加・状態変更と承認管理がある', () => {
+  for (const word of ['タスクを追加', '承認管理', '承認リクエストを作成', '承認する', '却下する']) {
+    assert.ok(main.includes(word), word);
+  }
+  assert.match(main, /承認しても処理が自動実行されることはありません/);
+});
+
+test('保存先がブラウザ内のみであることを明示し、JSON書き出し・読み込みがある', () => {
+  assert.match(main, /保存先はこのブラウザ内のみ/);
+  assert.match(main, /開発も自動では開始しません/);
+  assert.ok(main.includes('プロジェクトJSONを書き出す'));
+  assert.ok(main.includes('プロジェクトJSONを読み込む'));
+});
+
+test('公開画面のソースにGit/GitHub情報を載せない', () => {
+  assert.doesNotMatch(main + index, /github/i);
 });
