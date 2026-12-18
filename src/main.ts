@@ -1,5 +1,5 @@
 /**
- * AI AUTO FACTORY Phase 1〜2：基盤・プロジェクト管理・企画/要件/設計の成果物とタスク・承認管理。
+ * AI AUTO FACTORY：基盤・プロジェクト管理・企画/要件/設計の成果物、タスク・承認・テスト・公開前チェック・保守・無料枠の記録。
  * データはブラウザ内保存。複数端末共有が必要になった段階でD1へ移行する。
  */
 import './style.css';
@@ -27,6 +27,7 @@ interface Project {
   tests?: Array<{ at: string; type: string; status: string; report: string }>;
   publishChecks?: Record<string, boolean>;
   maintenance?: Array<{ at: string; type: string; title: string; status: string }>;
+  usageLimits?: Array<{ id: string; service: string; limitNote: string; usedNote: string; resetAt: string; status: string; updatedAt: string }>;
 }
 
 const STORAGE_KEY = 'ai-auto-factory:projects';
@@ -303,7 +304,50 @@ function renderProject(id: string): void {
   const exportBtn = el('button', 'button secondary', 'プロジェクトJSONを書き出す');
   exportBtn.type = 'button';
   exportBtn.addEventListener('click', () => downloadFile(`${project.id}.json`, JSON.stringify(project, null, 2), 'application/json'));
-  page.append(el('p', 'card notice', STORAGE_NOTICE), exportBtn, el('h2', '', '開発進捗'));
+  page.append(el('p', 'card notice', STORAGE_NOTICE), exportBtn, el('h2', '', 'プロジェクト編集'));
+  const editCard = el('div', 'card');
+  const editForm = el('form', 'form');
+  const editName = el('input', 'input'); editName.required = true; editName.value = project.name;
+  const editIdea = el('textarea', 'input'); editIdea.required = true; editIdea.rows = 4; editIdea.value = project.idea;
+  const editStatus = el('select', 'input');
+  for (const st of ['企画中', '開発中', 'テスト中', '公開中', '停止中'] as const) {
+    const opt = el('option', '', st); opt.value = st; opt.selected = project.status === st; editStatus.append(opt);
+  }
+  const editPhase = el('select', 'input');
+  PHASES.forEach((phase, index) => {
+    const opt = el('option', '', phase); opt.value = String(index);
+    opt.selected = project.phaseIndex === index; editPhase.append(opt);
+  });
+  const editUrl = el('input', 'input'); editUrl.type = 'url'; editUrl.value = project.deployUrl;
+  editUrl.placeholder = '公開URL（https://…、未公開なら空欄）';
+  const editSave = el('button', 'button secondary', 'プロジェクト情報を保存'); editSave.type = 'submit';
+  const editError = el('p', 'meta', '');
+  const labelled = (label: string, input: HTMLElement): HTMLElement => {
+    const wrap = el('label', 'field'); wrap.append(el('span', '', label), input); return wrap;
+  };
+  editForm.append(
+    labelled('プロジェクト名', editName), labelled('アイデア・概要', editIdea),
+    labelled('状態', editStatus), labelled('現在の工程', editPhase),
+    labelled('公開URL', editUrl), editSave, editError,
+  );
+  editForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const url = editUrl.value.trim();
+    if (url !== '' && !url.startsWith('https://')) {
+      editError.textContent = '公開URLは https:// から始まるURLを入力してください（未公開なら空欄）。';
+      return;
+    }
+    project.name = editName.value.trim();
+    project.idea = editIdea.value.trim();
+    project.status = editStatus.value as ProjectStatus;
+    project.phaseIndex = Number(editPhase.value);
+    project.deployUrl = url;
+    project.updatedAt = todayJst();
+    project.logs.unshift({ at: todayJst(), agent: '統括AI', action: `プロジェクト情報を編集（状態: ${project.status}／工程: ${PHASES[project.phaseIndex] ?? ''}）`, result: '記録済み' });
+    saveProjects(projects); renderProject(project.id);
+  });
+  editCard.append(editForm);
+  page.append(editCard, el('h2', '', '開発進捗'));
   const progress = el('div', 'card');
   PHASES.forEach((phase, index) => {
     const state = index < project.phaseIndex ? '完了' : index === project.phaseIndex ? '作業中' : '待機中';
@@ -314,6 +358,27 @@ function renderProject(id: string): void {
   for (const log of project.logs) {
     logs.append(el('p', 'meta', `${log.at}／${log.agent}／${log.action}／${log.result}`));
   }
+  const logForm = el('form', 'row');
+  const logAgent = el('select', 'input inline-input');
+  for (const a of ['統括AI', '企画AI', '要件定義AI', '設計AI', 'UI設計AI', '開発AI', 'レビューAI', 'テストAI', '保守AI']) {
+    const opt = el('option', '', a); opt.value = a; logAgent.append(opt);
+  }
+  logAgent.setAttribute('aria-label', '実行ログの担当');
+  const logAction = el('input', 'input'); logAction.required = true;
+  logAction.placeholder = '実行した作業（実際に実行したことだけを記録）';
+  const logResult = el('select', 'input inline-input');
+  for (const r of ['完了', '記録済み', '失敗・停止', '承認待ち']) {
+    const opt = el('option', '', r); opt.value = r; logResult.append(opt);
+  }
+  logResult.setAttribute('aria-label', '実行ログの結果');
+  const logAdd = el('button', 'button secondary', '実行ログを記録'); logAdd.type = 'submit';
+  logForm.append(logAgent, logAction, logResult, logAdd);
+  logForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    project.logs.unshift({ at: todayJst(), agent: logAgent.value, action: logAction.value.trim(), result: logResult.value });
+    project.updatedAt = todayJst(); saveProjects(projects); renderProject(project.id);
+  });
+  logs.append(logForm);
   page.append(logs, el('h2', '', '成果物（企画書・要件定義書・設計書）'));
   if (project.documents && project.documents.length > 0) {
     for (const doc of project.documents) {
@@ -499,7 +564,19 @@ function renderProject(id: string): void {
     el('p', 'lead', '公開後のエラー管理・改善提案・バージョン管理・保守タスクを記録します。本番への修正はテストと承認を通します。'));
   const maintenanceCard = el('div', 'card');
   for (const item of project.maintenance ?? []) {
-    maintenanceCard.append(el('p', 'meta', `${item.at}／${item.type}／${item.title}／${item.status}`));
+    const row = el('div', 'row task-row');
+    const status = el('select', 'input inline-input');
+    for (const st of ['待機中', '対応中', '完了', '停止中']) {
+      const opt = el('option', '', st); opt.value = st; opt.selected = item.status === st; status.append(opt);
+    }
+    status.setAttribute('aria-label', `${item.title}の状態`);
+    status.addEventListener('change', () => {
+      item.status = status.value; project.updatedAt = todayJst();
+      project.logs.unshift({ at: todayJst(), agent: '保守AI', action: `保守項目「${item.title}」を${status.value}に変更`, result: '記録済み' });
+      saveProjects(projects); renderProject(project.id);
+    });
+    row.append(el('span', '', `${item.at}／${item.type}／${item.title}`), status);
+    maintenanceCard.append(row);
   }
   if (!project.maintenance || project.maintenance.length === 0) {
     maintenanceCard.append(el('p', '', '保守項目はまだありません。'));
@@ -544,6 +621,73 @@ function renderProject(id: string): void {
     agentCard.append(el('p', 'meta', `${name}：${role}／未完了タスク ${assigned}件`));
   }
   page.append(agentCard);
+
+  page.append(el('h2', '', '無料枠管理'),
+    el('p', 'lead', '利用中の無料サービスの上限・使用状況・リセット日を手動で記録します。ここに表示される値は手動記録であり、実測値ではありません。上限に近づいたら処理を止め、有料プランへ自動で切り替えません。'));
+  const usageCard = el('div', 'card');
+  for (const usage of project.usageLimits ?? []) {
+    const row = el('div', 'row task-row');
+    const status = el('select', 'input inline-input');
+    for (const st of ['余裕あり', '注意', '上限到達・停止中']) {
+      const opt = el('option', '', st); opt.value = st; opt.selected = usage.status === st; status.append(opt);
+    }
+    status.setAttribute('aria-label', `${usage.service}の無料枠状態`);
+    status.addEventListener('change', () => {
+      usage.status = status.value; usage.updatedAt = todayJst(); project.updatedAt = todayJst();
+      project.logs.unshift({ at: todayJst(), agent: '統括AI', action: `無料枠「${usage.service}」を${status.value}として記録`, result: '記録済み' });
+      saveProjects(projects); renderProject(project.id);
+    });
+    row.append(el('span', '', `${usage.service}／上限: ${usage.limitNote}／使用状況（手動記録）: ${usage.usedNote}／リセット: ${usage.resetAt || '未記録'}／更新: ${usage.updatedAt}`), status);
+    usageCard.append(row);
+  }
+  if (!project.usageLimits || project.usageLimits.length === 0) {
+    usageCard.append(el('p', '', '無料枠の記録はまだありません。'));
+  }
+  const usageForm = el('form', 'row');
+  const usageService = el('input', 'input'); usageService.required = true;
+  usageService.placeholder = 'サービス名（例：AI利用枠）';
+  const usageLimit = el('input', 'input'); usageLimit.required = true;
+  usageLimit.placeholder = '無料枠の上限（公式情報で確認した内容）';
+  const usageUsed = el('input', 'input'); usageUsed.required = true;
+  usageUsed.placeholder = '使用状況（手動記録・推定なら推定と明記）';
+  const usageReset = el('input', 'input inline-input'); usageReset.type = 'date';
+  usageReset.setAttribute('aria-label', '無料枠のリセット日');
+  const usageAdd = el('button', 'button secondary', '無料枠を記録'); usageAdd.type = 'submit';
+  usageForm.append(usageService, usageLimit, usageUsed, usageReset, usageAdd);
+  usageForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    project.usageLimits = project.usageLimits ?? [];
+    project.usageLimits.unshift({
+      id: `usage-${Date.now()}`, service: usageService.value.trim(),
+      limitNote: usageLimit.value.trim(), usedNote: usageUsed.value.trim(),
+      resetAt: usageReset.value, status: '余裕あり', updatedAt: todayJst(),
+    });
+    project.updatedAt = todayJst(); saveProjects(projects); renderProject(project.id);
+  });
+  usageCard.append(usageForm);
+  page.append(usageCard);
+
+  page.append(el('h2', '', 'プロジェクトの削除'),
+    el('p', 'lead', '削除はこのブラウザ内の記録だけを消します。元に戻せないため、削除前に「プロジェクトJSONを書き出す」で控えを取ってください。確認のためプロジェクト名を正確に入力した場合だけ削除できます。'));
+  const deleteCard = el('div', 'card');
+  const deleteForm = el('form', 'row');
+  const deleteConfirm = el('input', 'input');
+  deleteConfirm.placeholder = `確認のため「${project.name}」と入力`;
+  deleteConfirm.setAttribute('aria-label', '削除確認のプロジェクト名');
+  const deleteButton = el('button', 'button secondary', 'このプロジェクトを削除');
+  deleteButton.type = 'submit'; deleteButton.disabled = true;
+  deleteConfirm.addEventListener('input', () => {
+    deleteButton.disabled = deleteConfirm.value !== project.name;
+  });
+  deleteForm.append(deleteConfirm, deleteButton);
+  deleteForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (deleteConfirm.value !== project.name) return;
+    saveProjects(projects.filter((p) => p.id !== project.id));
+    location.hash = '#/';
+  });
+  deleteCard.append(deleteForm);
+  page.append(deleteCard);
   root.replaceChildren(page);
 }
 

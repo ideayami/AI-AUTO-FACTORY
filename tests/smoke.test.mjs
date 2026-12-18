@@ -31,6 +31,28 @@ test('保存先がブラウザ内のみであることを明示し、JSON書き�
   assert.ok(main.includes('プロジェクトJSONを読み込む'));
 });
 
+test('プロジェクト編集・工程変更と名前確認つき削除がある', () => {
+  for (const word of ['プロジェクト編集', 'プロジェクト情報を保存', '現在の工程', 'このプロジェクトを削除']) {
+    assert.ok(main.includes(word), word);
+  }
+  assert.match(main, /deleteButton\.disabled = deleteConfirm\.value !== project\.name/);
+  assert.match(main, /公開URLは https:\/\//);
+});
+
+test('実行ログの手動記録と保守項目の状態変更がある', () => {
+  assert.ok(main.includes('実行ログを記録'));
+  assert.match(main, /実際に実行したことだけを記録/);
+  assert.ok(main.includes('保守項目「'));
+});
+
+test('無料枠管理は手動記録と明示し、有料へ自動切替しない', () => {
+  for (const word of ['無料枠管理', '無料枠を記録', '上限到達・停止中']) {
+    assert.ok(main.includes(word), word);
+  }
+  assert.match(main, /手動記録であり、実測値ではありません/);
+  assert.match(main, /有料プランへ自動で切り替えません/);
+});
+
 test('公開画面のソースにGit/GitHub情報を載せない', () => {
   assert.doesNotMatch(main + index, /github/i);
 });
