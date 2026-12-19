@@ -53,6 +53,24 @@ test('無料枠管理は手動記録と明示し、有料へ自動切替しな�
   assert.match(main, /有料プランへ自動で切り替えません/);
 });
 
+test('対応が必要な項目をダッシュボードに集約する', () => {
+  for (const word of ['対応が必要な項目', '承認待ち', '優先度・高の未完了タスク']) {
+    assert.ok(main.includes(word), word);
+  }
+});
+
+test('共有保存の読み取りをキャッシュし、登録失敗を成功扱いにしない', () => {
+  assert.match(main, /SHARED_CACHE_TTL_MS/);
+  assert.ok(main.includes('共有保存を再読み込み'));
+  assert.ok(main.includes('共有保存への登録に失敗'));
+  assert.match(main, /if \(!res\.ok\) throw/);
+});
+
+test('タスク削除は確認つきでログに残る', () => {
+  assert.ok(main.includes('タスクを削除'));
+  assert.match(main, /window\.confirm/);
+});
+
 test('公開画面のソースにGit/GitHub情報を載せない', () => {
   assert.doesNotMatch(main + index, /github/i);
 });

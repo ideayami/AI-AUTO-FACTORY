@@ -80,6 +80,10 @@ function downloadFile(filename: string, content: string, type = 'text/plain;char
 }
 
 const API_BASE = 'https://ai-auto-factory-api.ideayami1021-292.workers.dev';
+// 共有保存の読み取りは無料枠（アカウント共通）を消費するため、短時間は再取得しない。
+const SHARED_CACHE_TTL_MS = 5 * 60_000;
+interface SharedProject { name: string; idea: string; status: string; created_at: string }
+let sharedCache: { at: number; items: SharedProject[] } | null = null;
 const STORAGE_NOTICE = '保存先について: 新規プロジェクトは共有保存（サーバー）にも登録され、複数端末で確認できます。詳細な成果物・タスク等はこのブラウザ内に保存されます。入力だけで開発が自動開始することはありません。';
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -190,7 +194,44 @@ function renderDashboard(): void {
     card.append(el('p', 'stat-value', String(value)), el('p', 'stat-label', label));
     stats.append(card);
   }
-  page.append(stats, el('h2', '', 'プロジェクト一覧（複数プロジェクト管理）'));
+  page.append(stats, el('h2', '', '対応が必要な項目'));
+  const attention = el('div', 'card');
+  const attentionItems: Array<{ project: Project; text: string }> = [];
+  for (const p of projects) {
+    for (const ap of p.approvals ?? []) {
+      if (ap.status === '待機中') attentionItems.push({ project: p, text: `承認待ち：${ap.type}「${ap.title}」（${ap.createdAt}依頼）` });
+    }
+    for (const t of p.tests ?? []) {
+      if (t.status === '失敗' || t.status === '一部失敗' || t.status === '実行不能') {
+        attentionItems.push({ project: p, text: `テスト${t.status}：${t.type}（${t.at}）${t.report}` });
+      }
+    }
+    for (const u of p.usageLimits ?? []) {
+      if (u.status !== '余裕あり') attentionItems.push({ project: p, text: `無料枠「${u.service}」が${u.status}（手動記録）` });
+    }
+    for (const task of p.tasks ?? []) {
+      if (task.priority === '高' && task.status !== '完了') {
+        attentionItems.push({ project: p, text: `優先度・高の未完了タスク：「${task.title}」（担当: ${task.agent}／${task.status}）` });
+      }
+    }
+    for (const m of p.maintenance ?? []) {
+      if (m.status !== '完了') attentionItems.push({ project: p, text: `保守項目：${m.type}「${m.title}」（${m.status}）` });
+    }
+  }
+  if (attentionItems.length === 0) {
+    attention.append(el('p', '', '対応が必要な項目はありません（承認待ち・テスト失敗・無料枠の注意・優先度高の未完了タスク・未完了の保守項目）。'));
+  }
+  for (const item of attentionItems.slice(0, 20)) {
+    const row = el('p', 'meta');
+    const link = el('a', '', item.project.name);
+    link.href = `#/project/${item.project.id}`;
+    row.append(link, document.createTextNode(`／${item.text}`));
+    attention.append(row);
+  }
+  if (attentionItems.length > 20) {
+    attention.append(el('p', 'meta', `ほか${attentionItems.length - 20}件あります。各プロジェクト詳細で確認してください。`));
+  }
+  page.append(attention, el('h2', '', 'プロジェクト一覧（複数プロジェクト管理）'));
   const filterRow = el('div', 'row');
   const searchInput = el('input', 'input');
   searchInput.placeholder = 'プロジェクト名・アイデアで検索';
@@ -234,21 +275,39 @@ function renderDashboard(): void {
   if (allLogs.length === 0) history.append(el('p', '', '作業履歴はまだありません。'));
   page.append(history, el('h2', '', '共有保存のプロジェクト'));
   const shared = el('div', 'card');
-  shared.append(el('p', 'meta', '共有保存から読み込み中です。'));
   page.append(shared);
-  void fetch(`${API_BASE}/api/projects`)
-    .then((res) => res.json() as Promise<{ projects?: Array<{ name: string; idea: string; status: string; created_at: string }> }>)
-    .then((data) => {
-      shared.replaceChildren();
-      const items = data.projects ?? [];
-      if (items.length === 0) shared.append(el('p', '', '共有保存のプロジェクトはまだありません。'));
-      for (const item of items) {
-        shared.append(el('p', 'meta', `${item.name}／${item.status}／${item.created_at}／${item.idea}`));
-      }
-    })
-    .catch(() => {
-      shared.replaceChildren(el('p', '', '共有保存を読み込めませんでした。時間をおいて再読み込みしてください。'));
-    });
+  const renderShared = (items: SharedProject[], note: string): void => {
+    shared.replaceChildren(el('p', 'meta', note));
+    if (items.length === 0) shared.append(el('p', '', '共有保存のプロジェクトはまだありません。'));
+    for (const item of items) {
+      shared.append(el('p', 'meta', `${item.name}／${item.status}／${item.created_at}／${item.idea}`));
+    }
+    const reload = el('button', 'button secondary', '共有保存を再読み込み');
+    reload.type = 'button';
+    reload.addEventListener('click', () => { sharedCache = null; void loadShared(); });
+    shared.append(reload);
+  };
+  const loadShared = async (): Promise<void> => {
+    if (sharedCache && Date.now() - sharedCache.at < SHARED_CACHE_TTL_MS) {
+      renderShared(sharedCache.items, '無料枠保護のため、5分以内に取得した結果を表示しています。最新を確認する場合は再読み込みしてください。');
+      return;
+    }
+    shared.replaceChildren(el('p', 'meta', '共有保存から読み込み中です。'));
+    try {
+      const res = await fetch(`${API_BASE}/api/projects`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json() as { projects?: SharedProject[] };
+      sharedCache = { at: Date.now(), items: data.projects ?? [] };
+      renderShared(sharedCache.items, '共有保存から取得しました。');
+    } catch {
+      shared.replaceChildren(el('p', '', '共有保存を読み込めませんでした。無料枠の上限に達している可能性もあります。有料へは切り替えず、時間をおいて再読み込みしてください。'));
+      const reload = el('button', 'button secondary', '共有保存を再読み込み');
+      reload.type = 'button';
+      reload.addEventListener('click', () => { void loadShared(); });
+      shared.append(reload);
+    }
+  };
+  void loadShared();
   root.replaceChildren(page);
 }
 
@@ -274,8 +333,11 @@ function renderNew(): void {
   const ideaLabel = el('label', 'field');
   ideaLabel.append(el('span', '', 'アイデア'), ideaInput);
   form.append(nameLabel, ideaLabel, submit);
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    submit.textContent = '作成中です…';
     const projects = loadProjects();
     const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
     const project: Project = {
@@ -291,11 +353,20 @@ function renderNew(): void {
     };
     projects.unshift(project);
     saveProjects(projects);
-    void fetch(`${API_BASE}/api/projects`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: project.name, idea: project.idea }),
-    }).catch(() => undefined);
+    try {
+      const res = await fetch(`${API_BASE}/api/projects`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: project.name, idea: project.idea }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      project.logs.unshift({ at: today, agent: '統括AI', action: '共有保存へプロジェクトを登録', result: '完了' });
+      sharedCache = null;
+    } catch {
+      // 失敗を成功扱いにしない。ブラウザ内保存のみであることをログに残す。
+      project.logs.unshift({ at: today, agent: '統括AI', action: '共有保存への登録に失敗（このブラウザ内のみ保存。無料枠上限の可能性あり）', result: '失敗・停止' });
+    }
+    saveProjects(projects);
     location.hash = `#/project/${project.id}`;
   });
   page.append(form);
@@ -438,7 +509,7 @@ function renderProject(id: string): void {
   page.append(el('h2', '', '開発タスク'));
   const taskCard = el('div', 'card');
   if (project.tasks && project.tasks.length > 0) {
-    for (const task of project.tasks) {
+    for (const [taskIndex, task] of project.tasks.entries()) {
       const row = el('div', 'row task-row');
       const status = el('select', 'input inline-input');
       for (const st of ['待機中', '作業中', '完了', '停止中']) {
@@ -450,7 +521,17 @@ function renderProject(id: string): void {
         project.logs.unshift({ at: todayJst(), agent: task.agent, action: `タスク「${task.title}」を${status.value}に変更`, result: '記録済み' });
         saveProjects(projects); renderProject(project.id);
       });
-      row.append(el('span', '', `${task.title}／担当: ${task.agent}／優先度: ${task.priority}`), status);
+      const deleteTask = el('button', 'button secondary', 'タスクを削除');
+      deleteTask.type = 'button';
+      deleteTask.setAttribute('aria-label', `${task.title}を削除`);
+      deleteTask.addEventListener('click', () => {
+        if (!window.confirm(`タスク「${task.title}」を削除しますか？このブラウザ内の記録から消え、元に戻せません。`)) return;
+        project.tasks?.splice(taskIndex, 1);
+        project.updatedAt = todayJst();
+        project.logs.unshift({ at: todayJst(), agent: '統括AI', action: `タスク「${task.title}」を削除`, result: '記録済み' });
+        saveProjects(projects); renderProject(project.id);
+      });
+      row.append(el('span', '', `${task.title}／担当: ${task.agent}／優先度: ${task.priority}`), status, deleteTask);
       taskCard.append(row);
     }
   } else {
