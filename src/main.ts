@@ -264,6 +264,17 @@ const SEED: Project[] = [
     updatedAt: '2026-12-20',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
+  {
+    id: 'japan-mobility-network',
+    name: 'JAPAN MOBILITY NETWORK',
+    idea: '全国交通・移動情報ネットワーク',
+    status: '公開中',
+    phaseIndex: 9,
+    deployUrl: 'https://japan-mobility-network.pages.dev',
+    createdAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
+  },
 ];
 
 function loadProjects(): Project[] {
