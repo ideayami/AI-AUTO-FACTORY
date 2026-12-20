@@ -236,12 +236,17 @@ function renderDashboard(): void {
   page.append(attention, el('h2', '', 'プロジェクト一覧（複数プロジェクト管理）'));
   const filterRow = el('div', 'row');
   const searchInput = el('input', 'input');
-  searchInput.placeholder = 'プロジェクト名・アイデアで検索';
+  searchInput.placeholder = 'プロジェクト名・アイデア・タスク・成果物で検索';
   const statusFilter = el('select', 'input inline-input');
   for (const st of ['すべて', '企画中', '開発中', 'テスト中', '公開中', '停止中']) {
     const opt = el('option', '', st); opt.value = st; statusFilter.append(opt);
   }
-  filterRow.append(searchInput, statusFilter);
+  const sortSelect = el('select', 'input inline-input');
+  for (const st of ['更新日順', '名前順', '作成日順']) {
+    const opt = el('option', '', st); opt.value = st; sortSelect.append(opt);
+  }
+  sortSelect.setAttribute('aria-label', '並び順');
+  filterRow.append(searchInput, statusFilter, sortSelect);
   page.append(filterRow);
   const list = el('div', 'card-grid');
   const renderList = (): void => {
@@ -249,7 +254,13 @@ function renderDashboard(): void {
     const q = searchInput.value.trim();
     const filtered = projects.filter((p) =>
       (statusFilter.value === 'すべて' || p.status === statusFilter.value) &&
-      (q === '' || p.name.includes(q) || p.idea.includes(q)));
+      (q === '' || p.name.includes(q) || p.idea.includes(q)
+        || (p.tasks ?? []).some((t) => t.title.includes(q))
+        || Object.values(p.documents ?? {}).some((d) => d.includes(q))
+        || p.logs.some((l) => l.action.includes(q))))
+      .sort((a, b) => sortSelect.value === '名前順' ? a.name.localeCompare(b.name, 'ja')
+        : sortSelect.value === '作成日順' ? b.createdAt.localeCompare(a.createdAt)
+        : b.updatedAt.localeCompare(a.updatedAt));
     if (filtered.length === 0) list.append(el('p', '', '条件に合うプロジェクトがありません。'));
     for (const project of filtered) {
     const card = el('article', 'card');
@@ -265,6 +276,7 @@ function renderDashboard(): void {
     }
   };
   searchInput.addEventListener('input', renderList);
+  sortSelect.addEventListener('change', renderList);
   statusFilter.addEventListener('change', renderList);
   renderList();
   page.append(list, el('h2', '', '最近の作業履歴'));
