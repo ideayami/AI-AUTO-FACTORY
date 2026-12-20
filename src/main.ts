@@ -88,6 +88,17 @@ const SEED: Project[] = [
     updatedAt: '2026-12-20',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
+  {
+    id: 'japan-business-hub',
+    name: 'JAPAN BUSINESS HUB',
+    idea: '日本全国の企業・事業者情報を統合するビジネス情報プラットフォーム',
+    status: '公開中',
+    phaseIndex: 9,
+    deployUrl: 'https://japan-business-hub.pages.dev',
+    createdAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
+  },
 ];
 
 function loadProjects(): Project[] {
