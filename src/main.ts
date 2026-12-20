@@ -50,10 +50,32 @@ const SEED: Project[] = [
     idea: '日本全国の社会問題・地域課題・統計データを可視化し、将来シミュレーションができる公開プラットフォーム',
     status: '公開中',
     phaseIndex: 9,
-    deployUrl: '',
+    deployUrl: 'https://japan-future-lab.pages.dev',
     createdAt: '2026-12-16',
     updatedAt: '2026-12-18',
     logs: [{ at: '2026-12-18', agent: '統括AI', action: '随時改善の仕組みを設定', result: '完了' }],
+  },
+  {
+    id: 'ai-auto-factory',
+    name: 'AI AUTO FACTORY',
+    idea: 'アイデアから企画・設計・開発・テスト・公開・保守までを一元管理するAI自動開発プラットフォーム',
+    status: '公開中',
+    phaseIndex: 9,
+    deployUrl: 'https://ai-auto-factory.pages.dev',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-20',
+    logs: [{ at: '2026-12-20', agent: '統括AI', action: '設定画面・テンプレート・検索拡張を公開', result: '完了' }],
+  },
+  {
+    id: 'japan-safety-network',
+    name: 'JAPAN SAFETY NETWORK',
+    idea: '日本全国の防災・生活安全情報を統合する情報プラットフォーム',
+    status: '公開中',
+    phaseIndex: 9,
+    deployUrl: 'https://japan-safety-network.pages.dev',
+    createdAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    logs: [{ at: '2026-12-20', agent: '統括AI', action: 'v2.0設計統合とMVP公開', result: '完了' }],
   },
 ];
 
@@ -62,7 +84,13 @@ function loadProjects(): Project[] {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as unknown;
-      if (Array.isArray(parsed)) return parsed as Project[];
+      if (Array.isArray(parsed)) {
+        const stored = parsed as Project[];
+        for (const seed of SEED) {
+          if (!stored.some((p) => p.id === seed.id)) stored.push(structuredClone(seed));
+        }
+        return stored;
+      }
     }
   } catch { /* 初期データを使う */ }
   return structuredClone(SEED);
