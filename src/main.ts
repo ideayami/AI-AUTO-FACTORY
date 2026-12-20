@@ -77,6 +77,17 @@ const SEED: Project[] = [
     updatedAt: '2026-12-20',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'v2.0設計統合とMVP公開', result: '完了' }],
   },
+  {
+    id: 'japan-agri-intelligence',
+    name: 'JAPAN AGRI INTELLIGENCE',
+    idea: '日本全国の農業情報を統合する農業経営支援プラットフォーム',
+    status: '公開中',
+    phaseIndex: 9,
+    deployUrl: 'https://japan-agri-intelligence.pages.dev',
+    createdAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
+  },
 ];
 
 function loadProjects(): Project[] {
