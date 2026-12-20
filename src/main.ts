@@ -574,6 +574,15 @@ function renderProject(id: string): void {
         row.append(btn);
       }
     }
+    const deleteApproval = el('button', 'button secondary', '削除');
+    deleteApproval.type = 'button';
+    deleteApproval.addEventListener('click', () => {
+      if (!window.confirm(`承認リクエスト「${ap.title}」を削除しますか？`)) return;
+      project.approvals = (project.approvals ?? []).filter((x) => x.id !== ap.id);
+      project.logs.unshift({ at: todayJst(), agent: '統括AI', action: `承認リクエスト「${ap.title}」を削除`, result: '記録済み' });
+      project.updatedAt = todayJst(); saveProjects(projects); renderProject(project.id);
+    });
+    row.append(deleteApproval);
     approvalCard.append(row);
   }
   if (!project.approvals || project.approvals.length === 0) {
@@ -678,7 +687,15 @@ function renderProject(id: string): void {
       project.logs.unshift({ at: todayJst(), agent: '保守AI', action: `保守項目「${item.title}」を${status.value}に変更`, result: '記録済み' });
       saveProjects(projects); renderProject(project.id);
     });
-    row.append(el('span', '', `${item.at}／${item.type}／${item.title}`), status);
+    const deleteMaintenance = el('button', 'button secondary', '削除');
+    deleteMaintenance.type = 'button';
+    deleteMaintenance.addEventListener('click', () => {
+      if (!window.confirm(`保守項目「${item.title}」を削除しますか？`)) return;
+      project.maintenance = (project.maintenance ?? []).filter((x) => x !== item);
+      project.logs.unshift({ at: todayJst(), agent: '保守AI', action: `保守項目「${item.title}」を削除`, result: '記録済み' });
+      project.updatedAt = todayJst(); saveProjects(projects); renderProject(project.id);
+    });
+    row.append(el('span', '', `${item.at}／${item.type}／${item.title}`), status, deleteMaintenance);
     maintenanceCard.append(row);
   }
   if (!project.maintenance || project.maintenance.length === 0) {
