@@ -363,6 +363,17 @@ const SEED: Project[] = [
     updatedAt: '2026-12-20',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
+  {
+    id: 'japan-cyber-intelligence',
+    name: 'JAPAN CYBER INTELLIGENCE',
+    idea: '全国サイバーセキュリティ・脅威情報統合プラットフォーム',
+    status: '公開中',
+    phaseIndex: 9,
+    deployUrl: 'https://japan-cyber-intelligence.pages.dev',
+    createdAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
+  },
 ];
 
 function loadProjects(): Project[] {
@@ -1213,18 +1224,7 @@ function renderTemplates(): void {
     ['SNS', '投稿と交流ができるSNS（承認制の投稿管理を含む）'],
     ['業務自動化ツール', '定型業務を自動化するツール'],
     ['AIチャットサービス', 'AIと対話できるサービス（無料枠の範囲で運用）'],
-    {
-    id: 'japan-cyber-intelligence',
-    name: 'JAPAN CYBER INTELLIGENCE',
-    idea: '全国サイバーセキュリティ・脅威情報統合プラットフォーム',
-    status: '公開中',
-    phaseIndex: 9,
-    deployUrl: 'https://japan-cyber-intelligence.pages.dev',
-    createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
-    logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
-  },
-];
+  ];
 
   const list = el('div', 'card-grid');
   for (const [name, idea] of templates) {
