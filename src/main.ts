@@ -22,7 +22,7 @@ interface Project {
   updatedAt: string;
   logs: Array<{ at: string; agent: string; action: string; result: string }>;
   documents?: Array<{ type: string; title: string; content: string; createdAt: string; updatedAt?: string }>;
-  tasks?: Array<{ title: string; agent: string; priority: string; status: string }>;
+  tasks?: Array<{ title: string; agent: string; priority: string; status: string; dueDate?: string }>;
   approvals?: Array<{ id: string; type: string; title: string; status: '待機中' | '承認済み' | '却下'; createdAt: string; decidedAt?: string }>;
   tests?: Array<{ at: string; type: string; status: string; report: string }>;
   publishChecks?: Record<string, boolean>;
@@ -64,7 +64,10 @@ const SEED: Project[] = [
     deployUrl: 'https://ai-auto-factory.pages.dev',
     createdAt: '2026-12-18',
     updatedAt: '2026-12-20',
-    logs: [{ at: '2026-12-20', agent: '統括AI', action: '設定画面・テンプレート・検索拡張を公開', result: '完了' }],
+    logs: [
+      { at: '2026-12-20', agent: '統括AI', action: '全件バックアップ書き出し・タスク期限・テスト/無料枠記録の削除を公開', result: '完了' },
+      { at: '2026-12-20', agent: '統括AI', action: '設定画面・テンプレート・検索拡張を公開', result: '完了' },
+    ],
   },
   {
     id: 'japan-safety-network',
@@ -507,7 +510,13 @@ function renderDashboard(): void {
     } catch { notice.append(el('p', 'meta', '読み込みに失敗しました。書き出したJSONファイルを選んでください。')); }
   });
   importLabel.append(el('span', '', 'プロジェクトJSONを読み込む'), importInput);
-  notice.append(importLabel);
+  const exportAll = el('button', 'button secondary', '全プロジェクトJSONを書き出す（バックアップ）');
+  exportAll.type = 'button';
+  exportAll.addEventListener('click', () => {
+    downloadFile(`ai-auto-factory-backup-${todayJst()}.json`, JSON.stringify(loadProjects(), null, 2), 'application/json');
+  });
+  notice.append(importLabel, exportAll,
+    el('p', 'meta', 'バックアップはこのブラウザ内の全プロジェクト（成果物・タスク・ログ含む）の控えです。上の読み込みで復元できます。共有保存側のデータは含まれません。'));
   page.append(notice);
   const stats = el('div', 'card-grid');
   const counts: Array<[string, number]> = [
@@ -537,8 +546,13 @@ function renderDashboard(): void {
       if (u.status !== '余裕あり') attentionItems.push({ project: p, text: `無料枠「${u.service}」が${u.status}（手動記録）` });
     }
     for (const task of p.tasks ?? []) {
-      if (task.priority === '高' && task.status !== '完了') {
-        attentionItems.push({ project: p, text: `優先度・高の未完了タスク：「${task.title}」（担当: ${task.agent}／${task.status}）` });
+      if (task.status === '完了') continue;
+      if (task.dueDate && task.dueDate < todayJst()) {
+        attentionItems.push({ project: p, text: `期限切れタスク：「${task.title}」（期限: ${task.dueDate}／担当: ${task.agent}／${task.status}）` });
+      } else if (task.dueDate === todayJst()) {
+        attentionItems.push({ project: p, text: `本日期限のタスク：「${task.title}」（担当: ${task.agent}／${task.status}）` });
+      } else if (task.priority === '高') {
+        attentionItems.push({ project: p, text: `優先度・高の未完了タスク：「${task.title}」（担当: ${task.agent}／${task.status}${task.dueDate ? `／期限: ${task.dueDate}` : ''}）` });
       }
     }
     for (const m of p.maintenance ?? []) {
@@ -546,7 +560,7 @@ function renderDashboard(): void {
     }
   }
   if (attentionItems.length === 0) {
-    attention.append(el('p', '', '対応が必要な項目はありません（承認待ち・テスト失敗・無料枠の注意・優先度高の未完了タスク・未完了の保守項目）。'));
+    attention.append(el('p', '', '対応が必要な項目はありません（承認待ち・テスト失敗・無料枠の注意・期限切れ/本日期限/優先度高の未完了タスク・未完了の保守項目）。'));
   }
   for (const item of attentionItems.slice(0, 20)) {
     const row = el('p', 'meta');
@@ -870,7 +884,10 @@ function renderProject(id: string): void {
         project.logs.unshift({ at: todayJst(), agent: '統括AI', action: `タスク「${task.title}」を削除`, result: '記録済み' });
         saveProjects(projects); renderProject(project.id);
       });
-      row.append(el('span', '', `${task.title}／担当: ${task.agent}／優先度: ${task.priority}`), status, deleteTask);
+      const dueLabel = task.dueDate
+        ? `／期限: ${task.dueDate}${task.status !== '完了' && task.dueDate < todayJst() ? '（期限切れ）' : task.status !== '完了' && task.dueDate === todayJst() ? '（本日期限）' : ''}`
+        : '';
+      row.append(el('span', '', `${task.title}／担当: ${task.agent}／優先度: ${task.priority}${dueLabel}`), status, deleteTask);
       taskCard.append(row);
     }
   } else {
@@ -884,12 +901,17 @@ function renderProject(id: string): void {
   }
   const taskPriority = el('select', 'input inline-input');
   for (const pr of ['高', '中', '低']) { const opt = el('option', '', pr); opt.value = pr; taskPriority.append(opt); }
+  const taskDue = el('input', 'input inline-input'); taskDue.type = 'date';
+  taskDue.setAttribute('aria-label', 'タスクの期限（任意）');
   const taskAdd = el('button', 'button secondary', 'タスクを追加'); taskAdd.type = 'submit';
-  taskForm.append(taskTitle, taskAgent, taskPriority, taskAdd);
+  taskForm.append(taskTitle, taskAgent, taskPriority, taskDue, taskAdd);
   taskForm.addEventListener('submit', (event) => {
     event.preventDefault();
     project.tasks = project.tasks ?? [];
-    project.tasks.push({ title: taskTitle.value.trim(), agent: taskAgent.value, priority: taskPriority.value, status: '待機中' });
+    project.tasks.push({
+      title: taskTitle.value.trim(), agent: taskAgent.value, priority: taskPriority.value,
+      status: '待機中', ...(taskDue.value ? { dueDate: taskDue.value } : {}),
+    });
     project.updatedAt = todayJst(); saveProjects(projects); renderProject(project.id);
   });
   taskCard.append(taskForm);
@@ -947,8 +969,19 @@ function renderProject(id: string): void {
   page.append(el('h2', '', 'テスト結果・修正工程'),
     el('p', 'lead', 'テスト失敗は分類して修正し、再テスト結果を記録します。修正回数には上限を設け、無限ループを防ぎます。'));
   const testCard = el('div', 'card');
-  for (const t of project.tests ?? []) {
-    testCard.append(el('p', 'meta', `${t.at}／${t.type}／${t.status}／${t.report}`));
+  for (const [testIndex, t] of (project.tests ?? []).entries()) {
+    const row = el('div', 'row task-row');
+    const deleteTest = el('button', 'button secondary', '削除');
+    deleteTest.type = 'button';
+    deleteTest.setAttribute('aria-label', `${t.type}（${t.at}）のテスト結果を削除`);
+    deleteTest.addEventListener('click', () => {
+      if (!window.confirm(`テスト結果「${t.type}／${t.status}（${t.at}）」を削除しますか？このブラウザ内の記録から消え、元に戻せません。`)) return;
+      project.tests?.splice(testIndex, 1);
+      project.logs.unshift({ at: todayJst(), agent: 'テストAI', action: `テスト結果「${t.type}／${t.status}（${t.at}）」を削除`, result: '記録済み' });
+      project.updatedAt = todayJst(); saveProjects(projects); renderProject(project.id);
+    });
+    row.append(el('span', 'meta', `${t.at}／${t.type}／${t.status}／${t.report}`), deleteTest);
+    testCard.append(row);
   }
   if (!project.tests || project.tests.length === 0) testCard.append(el('p', '', 'テスト結果はまだ記録されていません。'));
   const testForm = el('form', 'row');
@@ -1096,7 +1129,16 @@ function renderProject(id: string): void {
       project.logs.unshift({ at: todayJst(), agent: '統括AI', action: `無料枠「${usage.service}」を${status.value}として記録`, result: '記録済み' });
       saveProjects(projects); renderProject(project.id);
     });
-    row.append(el('span', '', `${usage.service}／上限: ${usage.limitNote}／使用状況（手動記録）: ${usage.usedNote}／リセット: ${usage.resetAt || '未記録'}／更新: ${usage.updatedAt}`), status);
+    const deleteUsage = el('button', 'button secondary', '削除');
+    deleteUsage.type = 'button';
+    deleteUsage.setAttribute('aria-label', `無料枠記録「${usage.service}」を削除`);
+    deleteUsage.addEventListener('click', () => {
+      if (!window.confirm(`無料枠の記録「${usage.service}」を削除しますか？このブラウザ内の記録から消え、元に戻せません。`)) return;
+      project.usageLimits = (project.usageLimits ?? []).filter((x) => x.id !== usage.id);
+      project.logs.unshift({ at: todayJst(), agent: '統括AI', action: `無料枠の記録「${usage.service}」を削除`, result: '記録済み' });
+      project.updatedAt = todayJst(); saveProjects(projects); renderProject(project.id);
+    });
+    row.append(el('span', '', `${usage.service}／上限: ${usage.limitNote}／使用状況（手動記録）: ${usage.usedNote}／リセット: ${usage.resetAt || '未記録'}／更新: ${usage.updatedAt}`), status, deleteUsage);
     usageCard.append(row);
   }
   if (!project.usageLimits || project.usageLimits.length === 0) {

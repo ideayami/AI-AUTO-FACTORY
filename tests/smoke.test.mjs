@@ -71,6 +71,25 @@ test('タスク削除は確認つきでログに残る', () => {
   assert.match(main, /window\.confirm/);
 });
 
+test('全プロジェクトのバックアップ書き出しがある', () => {
+  assert.ok(main.includes('全プロジェクトJSONを書き出す（バックアップ）'));
+  assert.match(main, /ai-auto-factory-backup-/);
+  assert.match(main, /共有保存側のデータは含まれません/);
+});
+
+test('タスク期限と期限切れ・本日期限の集約がある', () => {
+  assert.ok(main.includes('タスクの期限（任意）'));
+  assert.ok(main.includes('期限切れタスク'));
+  assert.ok(main.includes('本日期限のタスク'));
+  assert.match(main, /dueDate/);
+});
+
+test('テスト結果と無料枠記録は確認つきで削除できログに残る', () => {
+  assert.ok(main.includes('のテスト結果を削除'));
+  assert.ok(main.includes('無料枠の記録「'));
+  assert.match(main, /テスト結果「\$\{t\.type\}/);
+});
+
 test('公開画面のソースにGit/GitHub情報を載せない', () => {
   assert.doesNotMatch(main + index, /github/i);
 });
