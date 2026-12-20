@@ -165,6 +165,17 @@ const SEED: Project[] = [
     updatedAt: '2026-12-20',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
+  {
+    id: 'japan-energy-intelligence',
+    name: 'JAPAN ENERGY INTELLIGENCE',
+    idea: '日本全国のエネルギー公開情報を横断検索・分析できるプラットフォーム',
+    status: '公開中',
+    phaseIndex: 9,
+    deployUrl: 'https://japan-energy-intelligence.pages.dev',
+    createdAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
+  },
 ];
 
 function loadProjects(): Project[] {
