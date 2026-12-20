@@ -187,6 +187,17 @@ const SEED: Project[] = [
     updatedAt: '2026-12-20',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
+  {
+    id: 'japan-resource-loop',
+    name: 'JAPAN RESOURCE LOOP',
+    idea: '不要資源と必要資源をつなぐ全国資源循環ネットワーク',
+    status: '公開中',
+    phaseIndex: 9,
+    deployUrl: 'https://japan-resource-loop.pages.dev',
+    createdAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
+  },
 ];
 
 function loadProjects(): Project[] {
