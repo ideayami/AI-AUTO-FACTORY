@@ -352,6 +352,17 @@ const SEED: Project[] = [
     updatedAt: '2026-12-20',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
+  {
+    id: 'japan-marine-intelligence',
+    name: 'JAPAN MARINE INTELLIGENCE',
+    idea: '全国水産業・漁業・養殖業・海洋資源インテリジェンスプラットフォーム',
+    status: '公開中',
+    phaseIndex: 9,
+    deployUrl: 'https://japan-marine-intelligence.pages.dev',
+    createdAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
+  },
 ];
 
 function loadProjects(): Project[] {
