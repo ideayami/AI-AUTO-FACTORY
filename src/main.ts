@@ -341,6 +341,17 @@ const SEED: Project[] = [
     updatedAt: '2026-12-20',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
+  {
+    id: 'japan-trade-intelligence',
+    name: 'JAPAN TRADE INTELLIGENCE',
+    idea: '全国貿易・国際取引・海外市場分析プラットフォーム',
+    status: '公開中',
+    phaseIndex: 9,
+    deployUrl: 'https://japan-trade-intelligence.pages.dev',
+    createdAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
+  },
 ];
 
 function loadProjects(): Project[] {
