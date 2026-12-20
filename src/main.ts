@@ -256,7 +256,7 @@ function renderDashboard(): void {
       (statusFilter.value === 'すべて' || p.status === statusFilter.value) &&
       (q === '' || p.name.includes(q) || p.idea.includes(q)
         || (p.tasks ?? []).some((t) => t.title.includes(q))
-        || Object.values(p.documents ?? {}).some((d) => d.includes(q))
+        || Object.values(p.documents ?? {}).some((d) => d.title.includes(q) || d.content.includes(q))
         || p.logs.some((l) => l.action.includes(q))))
       .sort((a, b) => sortSelect.value === '名前順' ? a.name.localeCompare(b.name, 'ja')
         : sortSelect.value === '作成日順' ? b.createdAt.localeCompare(a.createdAt)
