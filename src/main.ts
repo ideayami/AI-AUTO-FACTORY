@@ -132,6 +132,17 @@ const SEED: Project[] = [
     updatedAt: '2026-12-20',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
+  {
+    id: 'japan-learning-os',
+    name: 'JAPAN LEARNING OS',
+    idea: '日本全国の学習・教育・スキル開発を支援する学習プラットフォーム',
+    status: '公開中',
+    phaseIndex: 9,
+    deployUrl: 'https://japan-learning-os.pages.dev',
+    createdAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
+  },
 ];
 
 function loadProjects(): Project[] {
