@@ -105,6 +105,8 @@ app.innerHTML = `
         <a href="#/">ダッシュボード</a>
         <a href="#/new">新規プロジェクト</a>
         <a href="#/about">運用方針</a>
+        <a href="#/settings">設定</a>
+        <a href="#/templates">テンプレート</a>
       </nav>
     </div>
   </header>
@@ -822,10 +824,111 @@ function renderAbout(): void {
   root.replaceChildren(page);
 }
 
+function renderSettings(): void {
+  const page = el('section', '');
+  page.append(
+    el('h1', '', '設定'),
+    el('p', 'lead', 'AI利用・無料枠の利用制限・承認・通知の設定です。このブラウザ内に保存されます。'),
+  );
+  const key = 'ai-auto-factory:settings';
+  let settings: Record<string, string> = {};
+  try { settings = JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, string>; } catch { settings = {}; }
+  const form = el('form', 'form');
+  const fields: Array<[string, string, string[]]> = [
+    ['aiUse', 'AI利用設定', ['ブラウザ版AI中心', 'AIを使わない']],
+    ['freeLimit', '無料枠の利用制限', ['上限到達前に停止', '上限到達時に停止']],
+    ['approval', '承認設定', ['本番公開・削除・破壊的変更は承認必須']],
+    ['notification', '通知設定', ['作業が終わるたびに報告', '夜にまとめて報告']],
+    ['autoRun', '自動実行設定', ['定期実行で改善を進める', '手動のみ']],
+  ];
+  const inputs = new Map<string, HTMLSelectElement>();
+  for (const [name, label, options] of fields) {
+    const select = el('select', 'input');
+    for (const option of options) {
+      const opt = el('option', '', option);
+      opt.value = option;
+      opt.selected = settings[name] === option;
+      select.append(opt);
+    }
+    inputs.set(name, select);
+    const field = el('label', 'field');
+    field.append(el('span', '', label), select);
+    form.append(field);
+  }
+  const save = el('button', 'button', '設定を保存');
+  save.type = 'submit';
+  const message = el('p', 'meta', '');
+  form.append(save, message);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const next: Record<string, string> = {};
+    for (const [name, input] of inputs) next[name] = input.value;
+    localStorage.setItem(key, JSON.stringify(next));
+    message.textContent = '設定を保存しました。';
+  });
+  page.append(form);
+  root.replaceChildren(page);
+}
+
+function renderTemplates(): void {
+  const page = el('section', '');
+  page.append(
+    el('h1', '', 'テンプレート開発工場'),
+    el('p', 'lead', 'よく使うシステムのテンプレートからプロジェクトを作成できます。作成後は企画書・要件定義書・設計書を生成して進めます。'),
+  );
+  const templates: Array<[string, string]> = [
+    ['情報検索サイト', '地域・カテゴリ・キーワードで情報を検索できるWebサービス'],
+    ['予約システム', '日時・人数を指定して予約できるWebサービス'],
+    ['顧客管理システム', '顧客情報と対応履歴を管理する業務システム'],
+    ['在庫管理システム', '商品と在庫数を管理する業務システム'],
+    ['ダッシュボード', '統計データを可視化するダッシュボード'],
+    ['ブログ', '記事を投稿・公開できるブログ'],
+    ['ECサイト', '商品を販売できるECサイト（決済導入前に規約・費用を確認）'],
+    ['SNS', '投稿と交流ができるSNS（承認制の投稿管理を含む）'],
+    ['業務自動化ツール', '定型業務を自動化するツール'],
+    ['AIチャットサービス', 'AIと対話できるサービス（無料枠の範囲で運用）'],
+  ];
+  const list = el('div', 'card-grid');
+  for (const [name, idea] of templates) {
+    const card = el('article', 'card');
+    const create = el('button', 'button secondary', 'このテンプレートで作成');
+    create.type = 'button';
+    create.addEventListener('click', () => {
+      const projects = loadProjects();
+      const today = todayJst();
+      const project: Project = {
+        id: `project-${Date.now()}`,
+        name,
+        idea,
+        status: '企画中',
+        phaseIndex: 0,
+        deployUrl: '',
+        createdAt: today,
+        updatedAt: today,
+        logs: [{ at: today, agent: '統括AI', action: `テンプレート「${name}」からプロジェクト作成`, result: '完了' }],
+      };
+      projects.unshift(project);
+      saveProjects(projects);
+      void fetch(`${API_BASE}/api/projects`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: project.name, idea: project.idea }),
+      }).catch(() => undefined);
+      location.hash = `#/project/${project.id}`;
+    });
+    card.append(el('h3', '', name), el('p', '', idea), create);
+    list.append(card);
+  }
+  page.append(list);
+  root.replaceChildren(page);
+}
+
 function route(): void {
   const hash = location.hash;
   if (hash.startsWith('#/new')) renderNew();
   else if (hash.startsWith('#/about')) renderAbout();
+  else if (hash.startsWith('#/settings')) renderSettings();
+  else if (hash.startsWith('#/templates')) renderTemplates();
   else if (hash.startsWith('#/project/')) renderProject(hash.slice('#/project/'.length));
   else renderDashboard();
   window.scrollTo(0, 0);
