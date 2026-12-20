@@ -93,3 +93,11 @@ test('テスト結果と無料枠記録は確認つきで削除できログに�
 test('公開画面のソースにGit/GitHub情報を載せない', () => {
   assert.doesNotMatch(main + index, /github/i);
 });
+
+test('実データ: 33プロジェクトの公開サイト実測一覧がある', () => {
+  assert.ok(main.includes('実データ：公開サイト実測一覧'));
+  assert.ok(main.includes('2026-12-20 22:22 JST'));
+  assert.ok(main.includes('外部データの転載はありません'));
+  const rows = main.match(/status: 200, title:/g) ?? [];
+  assert.equal(rows.length, 33);
+});

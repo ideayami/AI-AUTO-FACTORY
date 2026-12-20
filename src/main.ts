@@ -401,6 +401,47 @@ const SEED: Project[] = [
   },
 ];
 
+// 実データ: 管理対象33プロジェクトの公開サイト実測（2026-12-20 22:22 JST測定）。
+// 出典は各行の公開URLそのもの。トップページHTMLと、そこから参照されるJS/CSSの
+// 応答バイト数を測定した値で、別途読み込むデータファイルの容量は含まない。
+// 自プロジェクトの公開情報の実測値であり、外部データの転載ではない。
+const SITE_MEASUREMENTS = [
+  { name: "JAPAN TRAVEL MAP", url: "https://japan-travel-map-eny.pages.dev", status: 200, title: "JAPAN TRAVEL MAP | 日本全国お出かけ・観光情報", htmlBytes: 1465, jsBytes: 110415, cssBytes: 14964 },
+  { name: "JAPAN FUTURE LAB", url: "https://japan-future-lab.pages.dev", status: 200, title: "JAPAN FUTURE LAB", htmlBytes: 923, jsBytes: 46005, cssBytes: 9031 },
+  { name: "AI AUTO FACTORY", url: "https://ai-auto-factory.pages.dev", status: 200, title: "AI AUTO FACTORY | AI自動開発工場", htmlBytes: 927, jsBytes: 51020, cssBytes: 2321 },
+  { name: "JAPAN SAFETY NETWORK", url: "https://japan-safety-network.pages.dev", status: 200, title: "JAPAN SAFETY NETWORK | 全国防災・生活安全情報ネットワーク", htmlBytes: 945, jsBytes: 28865, cssBytes: 2506 },
+  { name: "JAPAN AGRI INTELLIGENCE", url: "https://japan-agri-intelligence.pages.dev", status: 200, title: "JAPAN AGRI INTELLIGENCE | 全国農業情報統合・農業経営支援プラットフォーム", htmlBytes: 954, jsBytes: 18965, cssBytes: 2506 },
+  { name: "JAPAN BUSINESS HUB", url: "https://japan-business-hub.pages.dev", status: 200, title: "JAPAN BUSINESS HUB | 全国企業・事業者情報統合プラットフォーム", htmlBytes: 959, jsBytes: 21877, cssBytes: 2506 },
+  { name: "JAPAN INDUSTRY LINK", url: "https://japan-industry-link.pages.dev", status: 200, title: "JAPAN INDUSTRY LINK | 全国製造業・産業ネットワーク総合プラットフォーム", htmlBytes: 982, jsBytes: 21797, cssBytes: 2506 },
+  { name: "JAPAN WORK NETWORK", url: "https://japan-work-network.pages.dev", status: 200, title: "JAPAN WORK NETWORK | 全国雇用・仕事マッチングネットワーク", htmlBytes: 965, jsBytes: 22508, cssBytes: 2560 },
+  { name: "JAPAN STARTUP ENGINE", url: "https://japan-startup-engine.pages.dev", status: 200, title: "JAPAN STARTUP ENGINE | 全国スタートアップ・起業支援ネットワーク", htmlBytes: 981, jsBytes: 31443, cssBytes: 2560 },
+  { name: "JAPAN LEARNING OS", url: "https://japan-learning-os.pages.dev", status: 200, title: "JAPAN LEARNING OS | 全国学習・教育プラットフォーム", htmlBytes: 939, jsBytes: 23198, cssBytes: 2560 },
+  { name: "JAPAN TECH DISCOVERY", url: "https://japan-tech-discovery.pages.dev", status: 200, title: "JAPAN TECH DISCOVERY | 全国技術・研究・イノベーション情報ネットワーク", htmlBytes: 978, jsBytes: 22017, cssBytes: 2560 },
+  { name: "SKILL PASSPORT JAPAN", url: "https://skill-passport-japan.pages.dev", status: 200, title: "SKILL PASSPORT JAPAN | 全国スキル・資格・実績証明プラットフォーム", htmlBytes: 966, jsBytes: 24591, cssBytes: 2560 },
+  { name: "JAPAN ENERGY INTELLIGENCE", url: "https://japan-energy-intelligence.pages.dev", status: 200, title: "JAPAN ENERGY INTELLIGENCE | 全国エネルギー情報・需給・再生可能エネルギー分析ネットワーク", htmlBytes: 1006, jsBytes: 28280, cssBytes: 2778 },
+  { name: "JAPAN ECO INTELLIGENCE", url: "https://japan-eco-intelligence.pages.dev", status: 200, title: "JAPAN ECO INTELLIGENCE | 全国環境・気候変動・自然資源情報ネットワーク", htmlBytes: 964, jsBytes: 39480, cssBytes: 3249 },
+  { name: "JAPAN RESOURCE LOOP", url: "https://japan-resource-loop.pages.dev", status: 200, title: "JAPAN RESOURCE LOOP | 全国資源循環・リユース・リサイクルネットワーク", htmlBytes: 949, jsBytes: 30196, cssBytes: 3013 },
+  { name: "JAPAN LIVING MAP", url: "https://japan-living-map.pages.dev", status: 200, title: "JAPAN LIVING MAP | 全国生活情報・地域サービス統合マップ", htmlBytes: 649, jsBytes: 27143, cssBytes: 2513 },
+  { name: "JAPAN CARE NETWORK", url: "https://japan-care-network.pages.dev", status: 200, title: "JAPAN CARE NETWORK | 全国医療・介護・福祉・生活支援ネットワーク", htmlBytes: 962, jsBytes: 23411, cssBytes: 2860 },
+  { name: "JAPAN CIVIC CONNECT", url: "https://japan-civic-connect.pages.dev", status: 200, title: "JAPAN CIVIC CONNECT | 全国市民参加・行政協働・地域課題解決ネットワーク", htmlBytes: 958, jsBytes: 45431, cssBytes: 2612 },
+  { name: "JAPAN CULTURE ARCHIVE", url: "https://japan-culture-archive.pages.dev", status: 200, title: "JAPAN CULTURE ARCHIVE | 全国文化・歴史・芸術・伝統文化アーカイブ", htmlBytes: 947, jsBytes: 35782, cssBytes: 2938 },
+  { name: "JAPAN LOGISTICS INTELLIGENCE", url: "https://japan-logistics-intelligence.pages.dev", status: 200, title: "JAPAN LOGISTICS INTELLIGENCE | 全国物流・輸送・倉庫・サプライチェーン統合プラットフォーム", htmlBytes: 1009, jsBytes: 38579, cssBytes: 2506 },
+  { name: "JAPAN DATA COMMONS", url: "https://japan-data-commons.pages.dev", status: 200, title: "JAPAN DATA COMMONS | 全国統合データ基盤・データ連携プラットフォーム", htmlBytes: 950, jsBytes: 168172, cssBytes: 2427 },
+  { name: "JAPAN MOBILITY NETWORK", url: "https://japan-mobility-network.pages.dev", status: 200, title: "JAPAN MOBILITY NETWORK | 全国交通・移動情報ネットワーク", htmlBytes: 934, jsBytes: 33770, cssBytes: 2591 },
+  { name: "JAPAN INFRASTRUCTURE INTELLIGENCE", url: "https://japan-infrastructure-intelligence.pages.dev", status: 200, title: "JAPAN INFRASTRUCTURE INTELLIGENCE | 全国インフラ情報・維持管理インテリジェンス", htmlBytes: 1010, jsBytes: 36628, cssBytes: 3395 },
+  { name: "JAPAN HOUSING NETWORK", url: "https://japan-housing-network.pages.dev", status: 200, title: "JAPAN HOUSING NETWORK | 全国住宅・住まい情報ネットワーク", htmlBytes: 1013, jsBytes: 55371, cssBytes: 3035 },
+  { name: "JAPAN FINANCE INTELLIGENCE", url: "https://japan-finance-intelligence.pages.dev", status: 200, title: "JAPAN FINANCE INTELLIGENCE | 全国企業・地域経済・金融・補助金・資金調達情報分析プラットフォーム", htmlBytes: 1141, jsBytes: 28989, cssBytes: 2927 },
+  { name: "JAPAN WATER INTELLIGENCE", url: "https://japan-water-intelligence.pages.dev", status: 200, title: "JAPAN WATER INTELLIGENCE | 全国水資源・河川・水道・水質・上下水道・渇水情報統合プラットフォーム", htmlBytes: 995, jsBytes: 36781, cssBytes: 2819 },
+  { name: "JAPAN FOOD NETWORK", url: "https://japan-food-network.pages.dev", status: 200, title: "JAPAN FOOD NETWORK | 全国生産・食品加工・流通・販売・消費統合プラットフォーム", htmlBytes: 965, jsBytes: 29705, cssBytes: 2730 },
+  { name: "JAPAN TOURISM ECONOMY", url: "https://japan-tourism-economy.pages.dev", status: 200, title: "JAPAN TOURISM ECONOMY | 全国観光経済・地域経済分析プラットフォーム", htmlBytes: 950, jsBytes: 25156, cssBytes: 2839 },
+  { name: "JAPAN TRADE INTELLIGENCE", url: "https://japan-trade-intelligence.pages.dev", status: 200, title: "JAPAN TRADE INTELLIGENCE | 全国貿易・国際取引・海外市場分析プラットフォーム", htmlBytes: 965, jsBytes: 27179, cssBytes: 2559 },
+  { name: "JAPAN MARINE INTELLIGENCE", url: "https://japan-marine-intelligence.pages.dev", status: 200, title: "JAPAN MARINE INTELLIGENCE | 全国水産業・漁業・養殖業・海洋資源インテリジェンスプラットフォーム", htmlBytes: 1045, jsBytes: 27359, cssBytes: 3143 },
+  { name: "JAPAN CYBER INTELLIGENCE", url: "https://japan-cyber-intelligence.pages.dev", status: 200, title: "JAPAN CYBER INTELLIGENCE | 全国サイバーセキュリティ・脅威情報統合プラットフォーム", htmlBytes: 974, jsBytes: 33516, cssBytes: 2944 },
+  { name: "JAPAN CONSUMER INTELLIGENCE", url: "https://japan-consumer-intelligence.pages.dev", status: 200, title: "JAPAN CONSUMER INTELLIGENCE | 全国消費者保護・商品安全情報統合プラットフォーム", htmlBytes: 1032, jsBytes: 62862, cssBytes: 2944 },
+  { name: "JAPAN SPACE INTELLIGENCE", url: "https://japan-space-intelligence.pages.dev", status: 200, title: "JAPAN SPACE INTELLIGENCE | 全国宇宙産業・衛星・宇宙開発インテリジェンスプラットフォーム", htmlBytes: 1050, jsBytes: 71675, cssBytes: 2944 },
+] as const;
+const SITE_MEASURED_AT = '2026-12-20 22:22 JST';
+
 function loadProjects(): Project[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -457,6 +498,7 @@ app.innerHTML = `
         <a href="#/about">運用方針</a>
         <a href="#/settings">設定</a>
         <a href="#/templates">テンプレート</a>
+        <a href="#/data">実データ</a>
       </nav>
     </div>
   </header>
@@ -1325,12 +1367,68 @@ function renderTemplates(): void {
   root.replaceChildren(page);
 }
 
+function renderData(): void {
+  const page = el('section', '');
+  const okCount = SITE_MEASUREMENTS.filter((r) => r.status === 200).length;
+  const totalBytes = SITE_MEASUREMENTS.reduce((sum, r) => sum + r.htmlBytes + r.jsBytes + r.cssBytes, 0);
+  page.append(
+    el('h1', '', '実データ：公開サイト実測一覧'),
+    el('p', 'lead', `管理対象${SITE_MEASUREMENTS.length}プロジェクトの公開サイトを実際に取得して測定した一覧です。測定日時: ${SITE_MEASURED_AT}。`),
+  );
+  const stats = el('div', 'card-grid');
+  const cards: Array<[string, string]> = [
+    ['測定プロジェクト数', `${SITE_MEASUREMENTS.length}件`],
+    ['HTTP 200で応答', `${okCount}件`],
+    ['トップHTML+JS+CSS合計', `${totalBytes.toLocaleString('ja-JP')}バイト`],
+  ];
+  for (const [label, value] of cards) {
+    const card = el('article', 'card stat-card');
+    card.append(el('p', 'stat-value', value), el('p', 'stat-label', label));
+    stats.append(card);
+  }
+  page.append(stats);
+  const source = el('div', 'card notice');
+  source.append(
+    el('p', '', '出典・取得方法: 各行の公開URLへ直接アクセスし、HTTPステータス、ページタイトル、トップページHTMLのバイト数、そのHTMLから参照されるJavaScript／CSSファイルのバイト数を測定しました。取得日は2026-12-20です。'),
+    el('p', '', '利用条件: 自プロジェクトが公開しているサイトの実測値のみを掲載しており、外部データの転載はありません。別途読み込むデータファイルの容量や各サイトの収録データ件数はこの測定に含まれません。測定時点のスナップショットであり、現在の状態は各公開URLで確認してください。'),
+  );
+  page.append(source);
+  const search = el('input', 'input');
+  search.placeholder = 'プロジェクト名・タイトルで検索';
+  search.setAttribute('aria-label', '実測一覧を検索');
+  const list = el('div', 'card-grid');
+  const renderList = (): void => {
+    list.replaceChildren();
+    const q = search.value.trim().toLowerCase();
+    const rows = SITE_MEASUREMENTS.filter((r) => q === '' || r.name.toLowerCase().includes(q) || r.title.toLowerCase().includes(q));
+    if (rows.length === 0) list.append(el('p', '', '条件に合うプロジェクトがありません。'));
+    for (const r of rows) {
+      const card = el('article', 'card');
+      const link = el('a', 'chip', '公開サイトを開く');
+      link.href = r.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      card.append(
+        el('h3', '', r.name),
+        el('p', '', r.title),
+        el('p', 'meta', `HTTPステータス: ${r.status}／HTML: ${r.htmlBytes.toLocaleString('ja-JP')}バイト／JS: ${r.jsBytes.toLocaleString('ja-JP')}バイト／CSS: ${r.cssBytes.toLocaleString('ja-JP')}バイト`),
+        el('p', 'meta', `出典: ${r.url}（${SITE_MEASURED_AT}測定）`),
+        link,
+      );
+      list.append(card);
+    }
+  };
+  search.addEventListener('input', renderList);
+  renderList();
+  page.append(search, list);
+  root.replaceChildren(page);
+}
+
 function route(): void {
   const hash = location.hash;
   if (hash.startsWith('#/new')) renderNew();
   else if (hash.startsWith('#/about')) renderAbout();
   else if (hash.startsWith('#/settings')) renderSettings();
   else if (hash.startsWith('#/templates')) renderTemplates();
+  else if (hash.startsWith('#/data')) renderData();
   else if (hash.startsWith('#/project/')) renderProject(hash.slice('#/project/'.length));
   else renderDashboard();
   window.scrollTo(0, 0);
