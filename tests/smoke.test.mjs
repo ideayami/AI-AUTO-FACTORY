@@ -96,8 +96,22 @@ test('公開画面のソースにGit/GitHub情報を載せない', () => {
 
 test('実データ: 33プロジェクトの公開サイト実測一覧がある', () => {
   assert.ok(main.includes('実データ：公開サイト実測一覧'));
-  assert.ok(main.includes('2026-12-20 22:22 JST'));
+  assert.ok(main.includes('2026-12-21 12:29 JST'));
   assert.ok(main.includes('外部データの転載はありません'));
   const rows = main.match(/status: 200, title:/g) ?? [];
   assert.equal(rows.length, 33);
+});
+
+test('33プロジェクト実測一覧が最新で並び替え・CSV保存がある', () => {
+  assert.match(main, /2026-12-21 12:29 JST/);
+  const rows = main.match(/\{ name: "[^"]+", url: "https:\/\/[^"]+\.pages\.dev", status: 200/g) ?? [];
+  assert.equal(rows.length, 33);
+  for (const word of ['実測一覧をCSVで保存', '並び順：HTML+JS+CSS合計が大きい順', 'ai-auto-factory-site-measurements.csv']) {
+    assert.ok(main.includes(word), word);
+  }
+});
+
+test('保存済み一覧にも最新の公開情報とログを取り込む', () => {
+  assert.match(main, /既存の保存データにも最新の公開情報/);
+  assert.match(main, /成果物・タスクなど利用者が編集した詳細は上書きしない/);
 });

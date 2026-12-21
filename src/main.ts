@@ -63,8 +63,9 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://ai-auto-factory.pages.dev',
     createdAt: '2026-12-18',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [
+      { at: '2026-12-21', agent: '統括AI', action: '33プロジェクト公開サイト実測を最新化し、実測一覧の並び替え・CSV保存を追加', result: '完了' },
       { at: '2026-12-20', agent: '統括AI', action: '全件バックアップ書き出し・タスク期限・テスト/無料枠記録の削除を公開', result: '完了' },
       { at: '2026-12-20', agent: '統括AI', action: '設定画面・テンプレート・検索拡張を公開', result: '完了' },
     ],
@@ -77,7 +78,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-safety-network.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'v2.0設計統合とMVP公開', result: '完了' }],
   },
   {
@@ -88,7 +89,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-agri-intelligence.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -99,7 +100,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-business-hub.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -110,7 +111,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-industry-link.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -121,7 +122,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-work-network.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -132,7 +133,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-startup-engine.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -143,7 +144,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-learning-os.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -154,7 +155,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-tech-discovery.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -165,7 +166,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://skill-passport-japan.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -176,7 +177,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-energy-intelligence.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -187,7 +188,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-eco-intelligence.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -198,7 +199,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-resource-loop.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -209,7 +210,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-living-map.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -220,7 +221,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-care-network.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -231,7 +232,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-civic-connect.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -242,7 +243,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-culture-archive.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -253,7 +254,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-logistics-intelligence.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -264,7 +265,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-data-commons.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -275,7 +276,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-mobility-network.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -286,7 +287,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-infrastructure-intelligence.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -297,7 +298,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-housing-network.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -308,7 +309,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-finance-intelligence.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -319,7 +320,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-water-intelligence.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -330,7 +331,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-food-network.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -341,7 +342,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-tourism-economy.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -352,7 +353,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-trade-intelligence.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -363,7 +364,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-marine-intelligence.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -374,7 +375,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-cyber-intelligence.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -385,7 +386,7 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-consumer-intelligence.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
   {
@@ -396,51 +397,51 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://japan-space-intelligence.pages.dev',
     createdAt: '2026-12-20',
-    updatedAt: '2026-12-20',
+    updatedAt: '2026-12-21',
     logs: [{ at: '2026-12-20', agent: '統括AI', action: 'MVP初期版を公開', result: '完了' }],
   },
 ];
 
-// 実データ: 管理対象33プロジェクトの公開サイト実測（2026-12-20 22:22 JST測定）。
+// 実データ: 管理対象33プロジェクトの公開サイト実測（2026-12-21 12:29 JST測定）。
 // 出典は各行の公開URLそのもの。トップページHTMLと、そこから参照されるJS/CSSの
 // 応答バイト数を測定した値で、別途読み込むデータファイルの容量は含まない。
 // 自プロジェクトの公開情報の実測値であり、外部データの転載ではない。
 const SITE_MEASUREMENTS = [
-  { name: "JAPAN TRAVEL MAP", url: "https://japan-travel-map-eny.pages.dev", status: 200, title: "JAPAN TRAVEL MAP | 日本全国お出かけ・観光情報", htmlBytes: 1465, jsBytes: 110415, cssBytes: 14964 },
-  { name: "JAPAN FUTURE LAB", url: "https://japan-future-lab.pages.dev", status: 200, title: "JAPAN FUTURE LAB", htmlBytes: 923, jsBytes: 46005, cssBytes: 9031 },
-  { name: "AI AUTO FACTORY", url: "https://ai-auto-factory.pages.dev", status: 200, title: "AI AUTO FACTORY | AI自動開発工場", htmlBytes: 927, jsBytes: 51020, cssBytes: 2321 },
-  { name: "JAPAN SAFETY NETWORK", url: "https://japan-safety-network.pages.dev", status: 200, title: "JAPAN SAFETY NETWORK | 全国防災・生活安全情報ネットワーク", htmlBytes: 945, jsBytes: 28865, cssBytes: 2506 },
-  { name: "JAPAN AGRI INTELLIGENCE", url: "https://japan-agri-intelligence.pages.dev", status: 200, title: "JAPAN AGRI INTELLIGENCE | 全国農業情報統合・農業経営支援プラットフォーム", htmlBytes: 954, jsBytes: 18965, cssBytes: 2506 },
-  { name: "JAPAN BUSINESS HUB", url: "https://japan-business-hub.pages.dev", status: 200, title: "JAPAN BUSINESS HUB | 全国企業・事業者情報統合プラットフォーム", htmlBytes: 959, jsBytes: 21877, cssBytes: 2506 },
-  { name: "JAPAN INDUSTRY LINK", url: "https://japan-industry-link.pages.dev", status: 200, title: "JAPAN INDUSTRY LINK | 全国製造業・産業ネットワーク総合プラットフォーム", htmlBytes: 982, jsBytes: 21797, cssBytes: 2506 },
-  { name: "JAPAN WORK NETWORK", url: "https://japan-work-network.pages.dev", status: 200, title: "JAPAN WORK NETWORK | 全国雇用・仕事マッチングネットワーク", htmlBytes: 965, jsBytes: 22508, cssBytes: 2560 },
-  { name: "JAPAN STARTUP ENGINE", url: "https://japan-startup-engine.pages.dev", status: 200, title: "JAPAN STARTUP ENGINE | 全国スタートアップ・起業支援ネットワーク", htmlBytes: 981, jsBytes: 31443, cssBytes: 2560 },
-  { name: "JAPAN LEARNING OS", url: "https://japan-learning-os.pages.dev", status: 200, title: "JAPAN LEARNING OS | 全国学習・教育プラットフォーム", htmlBytes: 939, jsBytes: 23198, cssBytes: 2560 },
-  { name: "JAPAN TECH DISCOVERY", url: "https://japan-tech-discovery.pages.dev", status: 200, title: "JAPAN TECH DISCOVERY | 全国技術・研究・イノベーション情報ネットワーク", htmlBytes: 978, jsBytes: 22017, cssBytes: 2560 },
-  { name: "SKILL PASSPORT JAPAN", url: "https://skill-passport-japan.pages.dev", status: 200, title: "SKILL PASSPORT JAPAN | 全国スキル・資格・実績証明プラットフォーム", htmlBytes: 966, jsBytes: 24591, cssBytes: 2560 },
-  { name: "JAPAN ENERGY INTELLIGENCE", url: "https://japan-energy-intelligence.pages.dev", status: 200, title: "JAPAN ENERGY INTELLIGENCE | 全国エネルギー情報・需給・再生可能エネルギー分析ネットワーク", htmlBytes: 1006, jsBytes: 28280, cssBytes: 2778 },
-  { name: "JAPAN ECO INTELLIGENCE", url: "https://japan-eco-intelligence.pages.dev", status: 200, title: "JAPAN ECO INTELLIGENCE | 全国環境・気候変動・自然資源情報ネットワーク", htmlBytes: 964, jsBytes: 39480, cssBytes: 3249 },
-  { name: "JAPAN RESOURCE LOOP", url: "https://japan-resource-loop.pages.dev", status: 200, title: "JAPAN RESOURCE LOOP | 全国資源循環・リユース・リサイクルネットワーク", htmlBytes: 949, jsBytes: 30196, cssBytes: 3013 },
-  { name: "JAPAN LIVING MAP", url: "https://japan-living-map.pages.dev", status: 200, title: "JAPAN LIVING MAP | 全国生活情報・地域サービス統合マップ", htmlBytes: 649, jsBytes: 27143, cssBytes: 2513 },
-  { name: "JAPAN CARE NETWORK", url: "https://japan-care-network.pages.dev", status: 200, title: "JAPAN CARE NETWORK | 全国医療・介護・福祉・生活支援ネットワーク", htmlBytes: 962, jsBytes: 23411, cssBytes: 2860 },
-  { name: "JAPAN CIVIC CONNECT", url: "https://japan-civic-connect.pages.dev", status: 200, title: "JAPAN CIVIC CONNECT | 全国市民参加・行政協働・地域課題解決ネットワーク", htmlBytes: 958, jsBytes: 45431, cssBytes: 2612 },
-  { name: "JAPAN CULTURE ARCHIVE", url: "https://japan-culture-archive.pages.dev", status: 200, title: "JAPAN CULTURE ARCHIVE | 全国文化・歴史・芸術・伝統文化アーカイブ", htmlBytes: 947, jsBytes: 35782, cssBytes: 2938 },
-  { name: "JAPAN LOGISTICS INTELLIGENCE", url: "https://japan-logistics-intelligence.pages.dev", status: 200, title: "JAPAN LOGISTICS INTELLIGENCE | 全国物流・輸送・倉庫・サプライチェーン統合プラットフォーム", htmlBytes: 1009, jsBytes: 38579, cssBytes: 2506 },
-  { name: "JAPAN DATA COMMONS", url: "https://japan-data-commons.pages.dev", status: 200, title: "JAPAN DATA COMMONS | 全国統合データ基盤・データ連携プラットフォーム", htmlBytes: 950, jsBytes: 168172, cssBytes: 2427 },
-  { name: "JAPAN MOBILITY NETWORK", url: "https://japan-mobility-network.pages.dev", status: 200, title: "JAPAN MOBILITY NETWORK | 全国交通・移動情報ネットワーク", htmlBytes: 934, jsBytes: 33770, cssBytes: 2591 },
-  { name: "JAPAN INFRASTRUCTURE INTELLIGENCE", url: "https://japan-infrastructure-intelligence.pages.dev", status: 200, title: "JAPAN INFRASTRUCTURE INTELLIGENCE | 全国インフラ情報・維持管理インテリジェンス", htmlBytes: 1010, jsBytes: 36628, cssBytes: 3395 },
-  { name: "JAPAN HOUSING NETWORK", url: "https://japan-housing-network.pages.dev", status: 200, title: "JAPAN HOUSING NETWORK | 全国住宅・住まい情報ネットワーク", htmlBytes: 1013, jsBytes: 55371, cssBytes: 3035 },
-  { name: "JAPAN FINANCE INTELLIGENCE", url: "https://japan-finance-intelligence.pages.dev", status: 200, title: "JAPAN FINANCE INTELLIGENCE | 全国企業・地域経済・金融・補助金・資金調達情報分析プラットフォーム", htmlBytes: 1141, jsBytes: 28989, cssBytes: 2927 },
-  { name: "JAPAN WATER INTELLIGENCE", url: "https://japan-water-intelligence.pages.dev", status: 200, title: "JAPAN WATER INTELLIGENCE | 全国水資源・河川・水道・水質・上下水道・渇水情報統合プラットフォーム", htmlBytes: 995, jsBytes: 36781, cssBytes: 2819 },
-  { name: "JAPAN FOOD NETWORK", url: "https://japan-food-network.pages.dev", status: 200, title: "JAPAN FOOD NETWORK | 全国生産・食品加工・流通・販売・消費統合プラットフォーム", htmlBytes: 965, jsBytes: 29705, cssBytes: 2730 },
-  { name: "JAPAN TOURISM ECONOMY", url: "https://japan-tourism-economy.pages.dev", status: 200, title: "JAPAN TOURISM ECONOMY | 全国観光経済・地域経済分析プラットフォーム", htmlBytes: 950, jsBytes: 25156, cssBytes: 2839 },
-  { name: "JAPAN TRADE INTELLIGENCE", url: "https://japan-trade-intelligence.pages.dev", status: 200, title: "JAPAN TRADE INTELLIGENCE | 全国貿易・国際取引・海外市場分析プラットフォーム", htmlBytes: 965, jsBytes: 27179, cssBytes: 2559 },
-  { name: "JAPAN MARINE INTELLIGENCE", url: "https://japan-marine-intelligence.pages.dev", status: 200, title: "JAPAN MARINE INTELLIGENCE | 全国水産業・漁業・養殖業・海洋資源インテリジェンスプラットフォーム", htmlBytes: 1045, jsBytes: 27359, cssBytes: 3143 },
-  { name: "JAPAN CYBER INTELLIGENCE", url: "https://japan-cyber-intelligence.pages.dev", status: 200, title: "JAPAN CYBER INTELLIGENCE | 全国サイバーセキュリティ・脅威情報統合プラットフォーム", htmlBytes: 974, jsBytes: 33516, cssBytes: 2944 },
-  { name: "JAPAN CONSUMER INTELLIGENCE", url: "https://japan-consumer-intelligence.pages.dev", status: 200, title: "JAPAN CONSUMER INTELLIGENCE | 全国消費者保護・商品安全情報統合プラットフォーム", htmlBytes: 1032, jsBytes: 62862, cssBytes: 2944 },
+  { name: "JAPAN TRAVEL MAP", url: "https://japan-travel-map-eny.pages.dev", status: 200, title: "JAPAN TRAVEL MAP | 日本全国お出かけ・観光情報", htmlBytes: 1465, jsBytes: 119561, cssBytes: 14964 },
+  { name: "JAPAN FUTURE LAB", url: "https://japan-future-lab.pages.dev", status: 200, title: "JAPAN FUTURE LAB", htmlBytes: 923, jsBytes: 46309, cssBytes: 9031 },
+  { name: "AI AUTO FACTORY", url: "https://ai-auto-factory.pages.dev", status: 200, title: "AI AUTO FACTORY | AI自動開発工場", htmlBytes: 927, jsBytes: 61054, cssBytes: 2321 },
+  { name: "JAPAN SAFETY NETWORK", url: "https://japan-safety-network.pages.dev", status: 200, title: "JAPAN SAFETY NETWORK | 全国防災・生活安全情報ネットワーク", htmlBytes: 945, jsBytes: 34028, cssBytes: 3552 },
+  { name: "JAPAN AGRI INTELLIGENCE", url: "https://japan-agri-intelligence.pages.dev", status: 200, title: "JAPAN AGRI INTELLIGENCE | 全国農業情報統合・農業経営支援プラットフォーム", htmlBytes: 954, jsBytes: 26861, cssBytes: 2534 },
+  { name: "JAPAN BUSINESS HUB", url: "https://japan-business-hub.pages.dev", status: 200, title: "JAPAN BUSINESS HUB | 全国企業・事業者情報統合プラットフォーム", htmlBytes: 959, jsBytes: 31987, cssBytes: 2506 },
+  { name: "JAPAN INDUSTRY LINK", url: "https://japan-industry-link.pages.dev", status: 200, title: "JAPAN INDUSTRY LINK | 全国製造業・産業ネットワーク総合プラットフォーム", htmlBytes: 982, jsBytes: 25424, cssBytes: 2506 },
+  { name: "JAPAN WORK NETWORK", url: "https://japan-work-network.pages.dev", status: 200, title: "JAPAN WORK NETWORK | 全国雇用・仕事マッチングネットワーク", htmlBytes: 965, jsBytes: 36081, cssBytes: 2560 },
+  { name: "JAPAN STARTUP ENGINE", url: "https://japan-startup-engine.pages.dev", status: 200, title: "JAPAN STARTUP ENGINE | 全国スタートアップ・起業支援ネットワーク", htmlBytes: 981, jsBytes: 40660, cssBytes: 2560 },
+  { name: "JAPAN LEARNING OS", url: "https://japan-learning-os.pages.dev", status: 200, title: "JAPAN LEARNING OS | 全国学習・教育プラットフォーム", htmlBytes: 939, jsBytes: 26232, cssBytes: 2560 },
+  { name: "JAPAN TECH DISCOVERY", url: "https://japan-tech-discovery.pages.dev", status: 200, title: "JAPAN TECH DISCOVERY | 全国技術・研究・イノベーション情報ネットワーク", htmlBytes: 978, jsBytes: 31899, cssBytes: 2938 },
+  { name: "SKILL PASSPORT JAPAN", url: "https://skill-passport-japan.pages.dev", status: 200, title: "SKILL PASSPORT JAPAN | 全国スキル・資格・実績証明プラットフォーム", htmlBytes: 966, jsBytes: 35857, cssBytes: 2725 },
+  { name: "JAPAN ENERGY INTELLIGENCE", url: "https://japan-energy-intelligence.pages.dev", status: 200, title: "JAPAN ENERGY INTELLIGENCE | 全国エネルギー情報・需給・再生可能エネルギー分析ネットワーク", htmlBytes: 1006, jsBytes: 38424, cssBytes: 3166 },
+  { name: "JAPAN ECO INTELLIGENCE", url: "https://japan-eco-intelligence.pages.dev", status: 200, title: "JAPAN ECO INTELLIGENCE | 全国環境・気候変動・自然資源情報ネットワーク", htmlBytes: 964, jsBytes: 52505, cssBytes: 3249 },
+  { name: "JAPAN RESOURCE LOOP", url: "https://japan-resource-loop.pages.dev", status: 200, title: "JAPAN RESOURCE LOOP | 全国資源循環・リユース・リサイクルネットワーク", htmlBytes: 949, jsBytes: 42431, cssBytes: 3013 },
+  { name: "JAPAN LIVING MAP", url: "https://japan-living-map.pages.dev", status: 200, title: "JAPAN LIVING MAP | 全国生活情報・地域サービス統合マップ", htmlBytes: 649, jsBytes: 31322, cssBytes: 2513 },
+  { name: "JAPAN CARE NETWORK", url: "https://japan-care-network.pages.dev", status: 200, title: "JAPAN CARE NETWORK | 全国医療・介護・福祉・生活支援ネットワーク", htmlBytes: 962, jsBytes: 42024, cssBytes: 3371 },
+  { name: "JAPAN CIVIC CONNECT", url: "https://japan-civic-connect.pages.dev", status: 200, title: "JAPAN CIVIC CONNECT | 全国市民参加・行政協働・地域課題解決ネットワーク", htmlBytes: 958, jsBytes: 58738, cssBytes: 3122 },
+  { name: "JAPAN CULTURE ARCHIVE", url: "https://japan-culture-archive.pages.dev", status: 200, title: "JAPAN CULTURE ARCHIVE | 全国文化・歴史・芸術・伝統文化アーカイブ", htmlBytes: 947, jsBytes: 38411, cssBytes: 2967 },
+  { name: "JAPAN LOGISTICS INTELLIGENCE", url: "https://japan-logistics-intelligence.pages.dev", status: 200, title: "JAPAN LOGISTICS INTELLIGENCE | 全国物流・輸送・倉庫・サプライチェーン統合プラットフォーム", htmlBytes: 1009, jsBytes: 41417, cssBytes: 2506 },
+  { name: "JAPAN DATA COMMONS", url: "https://japan-data-commons.pages.dev", status: 200, title: "JAPAN DATA COMMONS | 全国統合データ基盤・データ連携プラットフォーム", htmlBytes: 950, jsBytes: 414338, cssBytes: 2676 },
+  { name: "JAPAN MOBILITY NETWORK", url: "https://japan-mobility-network.pages.dev", status: 200, title: "JAPAN MOBILITY NETWORK | 全国交通・移動情報ネットワーク", htmlBytes: 934, jsBytes: 43303, cssBytes: 2591 },
+  { name: "JAPAN INFRASTRUCTURE INTELLIGENCE", url: "https://japan-infrastructure-intelligence.pages.dev", status: 200, title: "JAPAN INFRASTRUCTURE INTELLIGENCE | 全国インフラ情報・維持管理インテリジェンス", htmlBytes: 1010, jsBytes: 46226, cssBytes: 3820 },
+  { name: "JAPAN HOUSING NETWORK", url: "https://japan-housing-network.pages.dev", status: 200, title: "JAPAN HOUSING NETWORK | 全国住宅・住まい情報ネットワーク", htmlBytes: 1013, jsBytes: 76433, cssBytes: 3035 },
+  { name: "JAPAN FINANCE INTELLIGENCE", url: "https://japan-finance-intelligence.pages.dev", status: 200, title: "JAPAN FINANCE INTELLIGENCE | 全国企業・地域経済・金融・補助金・資金調達情報分析プラットフォーム", htmlBytes: 1141, jsBytes: 40881, cssBytes: 2927 },
+  { name: "JAPAN WATER INTELLIGENCE", url: "https://japan-water-intelligence.pages.dev", status: 200, title: "JAPAN WATER INTELLIGENCE | 全国水資源・河川・水道・水質・上下水道・渇水情報統合プラットフォーム", htmlBytes: 1076, jsBytes: 47979, cssBytes: 3432 },
+  { name: "JAPAN FOOD NETWORK", url: "https://japan-food-network.pages.dev", status: 200, title: "JAPAN FOOD NETWORK | 全国生産・食品加工・流通・販売・消費統合プラットフォーム", htmlBytes: 965, jsBytes: 45679, cssBytes: 2730 },
+  { name: "JAPAN TOURISM ECONOMY", url: "https://japan-tourism-economy.pages.dev", status: 200, title: "JAPAN TOURISM ECONOMY | 全国観光経済・地域経済分析プラットフォーム", htmlBytes: 1004, jsBytes: 38858, cssBytes: 3333 },
+  { name: "JAPAN TRADE INTELLIGENCE", url: "https://japan-trade-intelligence.pages.dev", status: 200, title: "JAPAN TRADE INTELLIGENCE | 全国貿易・国際取引・海外市場分析プラットフォーム", htmlBytes: 965, jsBytes: 35294, cssBytes: 3009 },
+  { name: "JAPAN MARINE INTELLIGENCE", url: "https://japan-marine-intelligence.pages.dev", status: 200, title: "JAPAN MARINE INTELLIGENCE | 全国水産業・漁業・養殖業・海洋資源インテリジェンスプラットフォーム", htmlBytes: 1045, jsBytes: 34070, cssBytes: 3143 },
+  { name: "JAPAN CYBER INTELLIGENCE", url: "https://japan-cyber-intelligence.pages.dev", status: 200, title: "JAPAN CYBER INTELLIGENCE | 全国サイバーセキュリティ・脅威情報統合プラットフォーム", htmlBytes: 995, jsBytes: 54494, cssBytes: 3446 },
+  { name: "JAPAN CONSUMER INTELLIGENCE", url: "https://japan-consumer-intelligence.pages.dev", status: 200, title: "JAPAN CONSUMER INTELLIGENCE | 全国消費者保護・商品安全情報統合プラットフォーム", htmlBytes: 1032, jsBytes: 67835, cssBytes: 2944 },
   { name: "JAPAN SPACE INTELLIGENCE", url: "https://japan-space-intelligence.pages.dev", status: 200, title: "JAPAN SPACE INTELLIGENCE | 全国宇宙産業・衛星・宇宙開発インテリジェンスプラットフォーム", htmlBytes: 1050, jsBytes: 71675, cssBytes: 2944 },
 ] as const;
-const SITE_MEASURED_AT = '2026-12-20 22:22 JST';
+const SITE_MEASURED_AT = '2026-12-21 12:29 JST';
 
 function loadProjects(): Project[] {
   try {
@@ -450,7 +451,16 @@ function loadProjects(): Project[] {
       if (Array.isArray(parsed)) {
         const stored = parsed as Project[];
         for (const seed of SEED) {
-          if (!stored.some((p) => p.id === seed.id)) stored.push(structuredClone(seed));
+          const existing = stored.find((p) => p.id === seed.id);
+          if (!existing) { stored.push(structuredClone(seed)); continue; }
+          // 既存の保存データにも最新の公開情報（公開URL・更新日・実行ログ）を取り込む。
+          // 成果物・タスクなど利用者が編集した詳細は上書きしない。
+          if (seed.deployUrl) existing.deployUrl = seed.deployUrl;
+          if ((existing.updatedAt ?? '') < seed.updatedAt) existing.updatedAt = seed.updatedAt;
+          existing.logs = existing.logs ?? [];
+          for (const log of seed.logs ?? []) {
+            if (!existing.logs.some((l) => l.at === log.at && l.action === log.action)) existing.logs.unshift(structuredClone(log));
+          }
         }
         return stored;
       }
@@ -1389,18 +1399,35 @@ function renderData(): void {
   page.append(stats);
   const source = el('div', 'card notice');
   source.append(
-    el('p', '', '出典・取得方法: 各行の公開URLへ直接アクセスし、HTTPステータス、ページタイトル、トップページHTMLのバイト数、そのHTMLから参照されるJavaScript／CSSファイルのバイト数を測定しました。取得日は2026-12-20です。'),
+    el('p', '', '出典・取得方法: 各行の公開URLへ直接アクセスし、HTTPステータス、ページタイトル、トップページHTMLのバイト数、そのHTMLから参照されるJavaScript／CSSファイルのバイト数を測定しました。取得日は2026-12-21です。'),
     el('p', '', '利用条件: 自プロジェクトが公開しているサイトの実測値のみを掲載しており、外部データの転載はありません。別途読み込むデータファイルの容量や各サイトの収録データ件数はこの測定に含まれません。測定時点のスナップショットであり、現在の状態は各公開URLで確認してください。'),
   );
   page.append(source);
   const search = el('input', 'input');
   search.placeholder = 'プロジェクト名・タイトルで検索';
   search.setAttribute('aria-label', '実測一覧を検索');
+  const sort = el('select', 'input');
+  sort.setAttribute('aria-label', '実測一覧の並び順');
+  for (const [value, label] of [['name', '並び順：掲載順'], ['total', '並び順：HTML+JS+CSS合計が大きい順'], ['js', '並び順：JSが大きい順']] as const) {
+    const opt = el('option', '', label); opt.value = value; sort.append(opt);
+  }
+  const csvButton = el('button', 'chip', '実測一覧をCSVで保存');
+  csvButton.type = 'button';
+  csvButton.addEventListener('click', () => {
+    const esc = (v: string | number): string => `"${String(v).replaceAll('"', '""')}"`;
+    const lines = ['プロジェクト名,公開URL,HTTPステータス,タイトル,HTMLバイト数,JSバイト数,CSSバイト数,測定日時'];
+    for (const r of SITE_MEASUREMENTS) lines.push([r.name, r.url, r.status, r.title, r.htmlBytes, r.jsBytes, r.cssBytes, SITE_MEASURED_AT].map(esc).join(','));
+    downloadFile('ai-auto-factory-site-measurements.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+  });
   const list = el('div', 'card-grid');
   const renderList = (): void => {
     list.replaceChildren();
     const q = search.value.trim().toLowerCase();
-    const rows = SITE_MEASUREMENTS.filter((r) => q === '' || r.name.toLowerCase().includes(q) || r.title.toLowerCase().includes(q));
+    const rows = SITE_MEASUREMENTS.filter((r) => q === '' || r.name.toLowerCase().includes(q) || r.title.toLowerCase().includes(q))
+      .slice()
+      .sort((a, b) => sort.value === 'total'
+        ? (b.htmlBytes + b.jsBytes + b.cssBytes) - (a.htmlBytes + a.jsBytes + a.cssBytes)
+        : sort.value === 'js' ? b.jsBytes - a.jsBytes : 0);
     if (rows.length === 0) list.append(el('p', '', '条件に合うプロジェクトがありません。'));
     for (const r of rows) {
       const card = el('article', 'card');
@@ -1417,8 +1444,9 @@ function renderData(): void {
     }
   };
   search.addEventListener('input', renderList);
+  sort.addEventListener('change', renderList);
   renderList();
-  page.append(search, list);
+  page.append(search, sort, csvButton, list);
   root.replaceChildren(page);
 }
 
