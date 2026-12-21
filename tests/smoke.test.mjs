@@ -115,3 +115,22 @@ test('保存済み一覧にも最新の公開情報とログを取り込む', ()
   assert.match(main, /既存の保存データにも最新の公開情報/);
   assert.match(main, /成果物・タスクなど利用者が編集した詳細は上書きしない/);
 });
+
+test('JSON読み込みは上書き件数を提示して確認してから行う', () => {
+  assert.ok(main.includes('既存プロジェクトの上書き'));
+  assert.ok(main.includes('読み込みを中止しました。既存のデータは変更されていません。'));
+  assert.match(main, /overwriteCount/);
+});
+
+test('プロジェクト複製は成果物・タスクだけ引き継ぎ実施記録を引き継がない', () => {
+  assert.ok(main.includes('このプロジェクトを複製'));
+  assert.match(main, /copy\.approvals = \[\]/);
+  assert.match(main, /copy\.tests = \[\]/);
+  assert.match(main, /copy\.deployUrl = ''/);
+  assert.ok(main.includes('共有保存には登録されません'));
+});
+
+test('ダッシュボードに工程別のプロジェクト数がある', () => {
+  assert.ok(main.includes('工程別のプロジェクト数'));
+  assert.match(main, /p\.phaseIndex === index/);
+});
