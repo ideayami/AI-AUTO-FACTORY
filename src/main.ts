@@ -576,6 +576,14 @@ function renderDashboard(): void {
       const valid = incoming.filter((x) => x && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.idea === 'string');
       if (valid.length === 0) throw new Error('invalid');
       const current = loadProjects();
+      const overwriteCount = valid.filter((item) => current.some((x) => x.id === item.id)).length;
+      const newCount = valid.length - overwriteCount;
+      // 同じIDの既存プロジェクトは上書きになるため、件数を提示して確認してから読み込む。
+      if (!window.confirm(`JSONを読み込みます。新規追加: ${newCount}件／既存プロジェクトの上書き: ${overwriteCount}件。上書きされたブラウザ内の記録は元に戻せません。続けますか？`)) {
+        notice.append(el('p', 'meta', '読み込みを中止しました。既存のデータは変更されていません。'));
+        importInput.value = '';
+        return;
+      }
       for (const item of valid) {
         const i = current.findIndex((x) => x.id === item.id);
         if (i >= 0) current[i] = item; else current.unshift(item);
@@ -604,7 +612,14 @@ function renderDashboard(): void {
     card.append(el('p', 'stat-value', String(value)), el('p', 'stat-label', label));
     stats.append(card);
   }
-  page.append(stats, el('h2', '', '対応が必要な項目'));
+  page.append(stats, el('h2', '', '工程別のプロジェクト数'));
+  const phaseCard = el('div', 'card');
+  PHASES.forEach((phase, index) => {
+    const count = projects.filter((p) => p.phaseIndex === index).length;
+    phaseCard.append(el('p', 'meta', `${phase}：${count}件`));
+  });
+  phaseCard.append(el('p', 'meta', '工程は各プロジェクト詳細の「プロジェクト編集」で変更できます。'));
+  page.append(phaseCard, el('h2', '', '対応が必要な項目'));
   const attention = el('div', 'card');
   const attentionItems: Array<{ project: Project; text: string }> = [];
   for (const p of projects) {
@@ -824,7 +839,33 @@ function renderProject(id: string): void {
   const exportBtn = el('button', 'button secondary', 'プロジェクトJSONを書き出す');
   exportBtn.type = 'button';
   exportBtn.addEventListener('click', () => downloadFile(`${project.id}.json`, JSON.stringify(project, null, 2), 'application/json'));
-  page.append(el('p', 'card notice', STORAGE_NOTICE), exportBtn, el('h2', '', 'プロジェクト編集'));
+  const duplicateBtn = el('button', 'button secondary', 'このプロジェクトを複製');
+  duplicateBtn.type = 'button';
+  duplicateBtn.addEventListener('click', () => {
+    // 成果物・タスクは引き継ぐが、承認・テスト結果・公開前チェック・保守・無料枠の記録は
+    // 複製先では未実施として引き継がない（実施していない処理を完了扱いにしないため）。
+    if (!window.confirm(`「${project.name}」を複製しますか？成果物とタスクを引き継ぎ、公開URL・承認・テスト結果・公開前チェック・保守・無料枠の記録は引き継ぎません。複製はこのブラウザ内に保存され、共有保存には登録されません。`)) return;
+    const copy = structuredClone(project);
+    copy.id = `copy-${Date.now()}`;
+    copy.name = `${project.name}（複製）`;
+    copy.status = '企画中';
+    copy.deployUrl = '';
+    copy.createdAt = todayJst();
+    copy.updatedAt = todayJst();
+    copy.approvals = [];
+    copy.tests = [];
+    copy.publishChecks = {};
+    copy.maintenance = [];
+    copy.usageLimits = [];
+    copy.logs = [{ at: todayJst(), agent: '統括AI', action: `「${project.name}」から複製（成果物・タスクを引き継ぎ）`, result: '記録済み' }];
+    projects.unshift(copy);
+    saveProjects(projects);
+    location.hash = `#/project/${copy.id}`;
+    renderProject(copy.id);
+  });
+  const projectActions = el('div', 'row');
+  projectActions.append(exportBtn, duplicateBtn);
+  page.append(el('p', 'card notice', STORAGE_NOTICE), projectActions, el('h2', '', 'プロジェクト編集'));
   const editCard = el('div', 'card');
   const editForm = el('form', 'form');
   const editName = el('input', 'input'); editName.required = true; editName.value = project.name;
