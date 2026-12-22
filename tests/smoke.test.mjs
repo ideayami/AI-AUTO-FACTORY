@@ -134,3 +134,21 @@ test('ダッシュボードに工程別のプロジェクト数がある', () =>
   assert.ok(main.includes('工程別のプロジェクト数'));
   assert.match(main, /p\.phaseIndex === index/);
 });
+
+test('進捗レポートはブラウザ内の記録だけからMarkdownで書き出せる', () => {
+  assert.ok(main.includes('進捗レポートをMarkdownで書き出す'));
+  assert.ok(main.includes('buildProgressReport'));
+  assert.match(main, /記録されていない作業は含まれません/);
+  assert.match(main, /承認しても処理は自動実行されません/);
+});
+
+test('タスクは名前・担当・優先度・期限を編集できログに残る', () => {
+  assert.ok(main.includes('タスクを編集'));
+  assert.ok(main.includes('タスクの変更を保存'));
+  assert.match(main, /delete task\.dueDate/);
+});
+
+test('期限が近いタスク（7日以内）をダッシュボードに集約する', () => {
+  assert.ok(main.includes('期限が近いタスク（7日以内）'));
+  assert.match(main, /dateAfterJst\(7\)/);
+});
