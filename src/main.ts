@@ -9,6 +9,8 @@ const PHASES = [
   'プログラミング', 'コードレビュー', 'テスト', '公開', '保守・改善',
 ] as const;
 
+const PUBLISH_CHECKS = ['ビルド成功', 'テスト成功', '必須機能の動作確認', 'セキュリティ確認', '秘密情報の漏えい確認', '公開先の無料利用条件確認'] as const;
+
 type ProjectStatus = '企画中' | '開発中' | 'テスト中' | '公開中' | '停止中';
 
 interface Project {
@@ -63,8 +65,10 @@ const SEED: Project[] = [
     phaseIndex: 9,
     deployUrl: 'https://ai-auto-factory.pages.dev',
     createdAt: '2026-12-18',
-    updatedAt: '2026-12-21',
+    updatedAt: '2026-12-23',
     logs: [
+      { at: '2026-12-23', agent: '統括AI', action: '進捗レポート書き出し・タスク編集・7日以内の期限集約を追加', result: '完了' },
+      { at: '2026-12-22', agent: '統括AI', action: 'JSON読み込みの上書き確認・プロジェクト複製・工程別集計を追加', result: '完了' },
       { at: '2026-12-21', agent: '統括AI', action: '33プロジェクト公開サイト実測を最新化し、実測一覧の並び替え・CSV保存を追加', result: '完了' },
       { at: '2026-12-20', agent: '統括AI', action: '全件バックアップ書き出し・タスク期限・テスト/無料枠記録の削除を公開', result: '完了' },
       { at: '2026-12-20', agent: '統括AI', action: '設定画面・テンプレート・検索拡張を公開', result: '完了' },
@@ -525,6 +529,73 @@ function todayJst(): string {
   return new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 }
 
+function dateAfterJst(days: number): string {
+  return new Date(Date.now() + (9 * 3600 + days * 86400) * 1000).toISOString().slice(0, 10);
+}
+
+// このブラウザ内に記録された内容だけから進捗レポートを作る。
+// 記録されていない作業や共有保存側の状態は推測して書かない。
+function buildProgressReport(project: Project): string {
+  const tasks = project.tasks ?? [];
+  const openTasks = tasks.filter((t) => t.status !== '完了');
+  const waitingApprovals = (project.approvals ?? []).filter((a) => a.status === '待機中');
+  const openMaintenance = (project.maintenance ?? []).filter((m) => m.status !== '完了');
+  const checksDone = PUBLISH_CHECKS.filter((c) => project.publishChecks?.[c]).length;
+  const lines = [
+    `# ${project.name} 進捗レポート`,
+    '',
+    `- 作成日: ${todayJst()}`,
+    `- 状態: ${project.status}／工程: ${PHASES[project.phaseIndex] ?? '未設定'}`,
+    `- 作成: ${project.createdAt}／更新: ${project.updatedAt}`,
+    `- 公開URL: ${project.deployUrl || '未公開（記録なし）'}`,
+    `- 概要: ${project.idea}`,
+    '',
+    '## 集計（このブラウザ内の記録）',
+    '',
+    `- 成果物: ${(project.documents ?? []).length}件`,
+    `- 開発タスク: 全${tasks.length}件／完了${tasks.length - openTasks.length}件／未完了${openTasks.length}件`,
+    `- 承認待ち: ${waitingApprovals.length}件（承認しても処理は自動実行されません）`,
+    `- テスト結果の記録: ${(project.tests ?? []).length}件`,
+    `- 公開前チェック: ${checksDone}／${PUBLISH_CHECKS.length} 完了`,
+    `- 未完了の保守項目: ${openMaintenance.length}件`,
+    `- 無料枠の記録: ${(project.usageLimits ?? []).length}件（手動記録であり、実測値ではありません）`,
+    '',
+    '## 未完了タスク',
+    '',
+    ...(openTasks.length > 0
+      ? openTasks.map((t) => `- [${t.status}] ${t.title}（担当: ${t.agent}／優先度: ${t.priority}${t.dueDate ? `／期限: ${t.dueDate}` : ''}）`)
+      : ['- 記録なし']),
+    '',
+    '## 承認待ち',
+    '',
+    ...(waitingApprovals.length > 0
+      ? waitingApprovals.map((a) => `- ${a.type}「${a.title}」（${a.createdAt}依頼）`)
+      : ['- 記録なし']),
+    '',
+    '## 最近のテスト結果（最大5件）',
+    '',
+    ...((project.tests ?? []).length > 0
+      ? (project.tests ?? []).slice(0, 5).map((t) => `- ${t.at}／${t.type}／${t.status}／${t.report}`)
+      : ['- 記録なし']),
+    '',
+    '## 未完了の保守項目',
+    '',
+    ...(openMaintenance.length > 0
+      ? openMaintenance.map((m) => `- ${m.type}「${m.title}」（${m.status}／${m.at}）`)
+      : ['- 記録なし']),
+    '',
+    '## 最近の作業ログ（最大10件）',
+    '',
+    ...(project.logs.length > 0
+      ? project.logs.slice(0, 10).map((l) => `- ${l.at}／${l.agent}／${l.action}／${l.result}`)
+      : ['- 記録なし']),
+    '',
+    '※ このレポートはこのブラウザ内に保存された記録から作成しています。共有保存側のデータや、記録されていない作業は含まれません。',
+    '',
+  ];
+  return lines.join('\n');
+}
+
 function generateDocuments(project: Project): NonNullable<Project['documents']> {
   const date = todayJst();
   return [
@@ -640,6 +711,8 @@ function renderDashboard(): void {
         attentionItems.push({ project: p, text: `期限切れタスク：「${task.title}」（期限: ${task.dueDate}／担当: ${task.agent}／${task.status}）` });
       } else if (task.dueDate === todayJst()) {
         attentionItems.push({ project: p, text: `本日期限のタスク：「${task.title}」（担当: ${task.agent}／${task.status}）` });
+      } else if (task.dueDate && task.dueDate <= dateAfterJst(7)) {
+        attentionItems.push({ project: p, text: `期限が近いタスク（7日以内）：「${task.title}」（期限: ${task.dueDate}／担当: ${task.agent}／${task.status}）` });
       } else if (task.priority === '高') {
         attentionItems.push({ project: p, text: `優先度・高の未完了タスク：「${task.title}」（担当: ${task.agent}／${task.status}${task.dueDate ? `／期限: ${task.dueDate}` : ''}）` });
       }
@@ -649,7 +722,7 @@ function renderDashboard(): void {
     }
   }
   if (attentionItems.length === 0) {
-    attention.append(el('p', '', '対応が必要な項目はありません（承認待ち・テスト失敗・無料枠の注意・期限切れ/本日期限/優先度高の未完了タスク・未完了の保守項目）。'));
+    attention.append(el('p', '', '対応が必要な項目はありません（承認待ち・テスト失敗・無料枠の注意・期限切れ/本日期限/7日以内に期限/優先度高の未完了タスク・未完了の保守項目）。'));
   }
   for (const item of attentionItems.slice(0, 20)) {
     const row = el('p', 'meta');
@@ -863,8 +936,13 @@ function renderProject(id: string): void {
     location.hash = `#/project/${copy.id}`;
     renderProject(copy.id);
   });
+  const reportBtn = el('button', 'button secondary', '進捗レポートをMarkdownで書き出す');
+  reportBtn.type = 'button';
+  reportBtn.addEventListener('click', () => downloadFile(
+    `${project.name}-進捗レポート-${todayJst()}.md`, buildProgressReport(project), 'text/markdown;charset=utf-8',
+  ));
   const projectActions = el('div', 'row');
-  projectActions.append(exportBtn, duplicateBtn);
+  projectActions.append(exportBtn, reportBtn, duplicateBtn);
   page.append(el('p', 'card notice', STORAGE_NOTICE), projectActions, el('h2', '', 'プロジェクト編集'));
   const editCard = el('div', 'card');
   const editForm = el('form', 'form');
@@ -1002,8 +1080,41 @@ function renderProject(id: string): void {
       const dueLabel = task.dueDate
         ? `／期限: ${task.dueDate}${task.status !== '完了' && task.dueDate < todayJst() ? '（期限切れ）' : task.status !== '完了' && task.dueDate === todayJst() ? '（本日期限）' : ''}`
         : '';
-      row.append(el('span', '', `${task.title}／担当: ${task.agent}／優先度: ${task.priority}${dueLabel}`), status, deleteTask);
-      taskCard.append(row);
+      const editTask = el('button', 'button secondary', 'タスクを編集');
+      editTask.type = 'button';
+      editTask.setAttribute('aria-label', `${task.title}を編集`);
+      const editForm = el('form', 'row');
+      editForm.hidden = true;
+      const editTitle = el('input', 'input'); editTitle.required = true; editTitle.value = task.title;
+      editTitle.setAttribute('aria-label', 'タスク名');
+      const editAgent = el('select', 'input inline-input');
+      for (const a of ['統括AI', '企画AI', '要件定義AI', '設計AI', 'UI設計AI', '開発AI', 'レビューAI', 'テストAI', '保守AI']) {
+        const opt = el('option', '', a); opt.value = a; opt.selected = task.agent === a; editAgent.append(opt);
+      }
+      editAgent.setAttribute('aria-label', 'タスクの担当');
+      const editPriority = el('select', 'input inline-input');
+      for (const pr of ['高', '中', '低']) {
+        const opt = el('option', '', pr); opt.value = pr; opt.selected = task.priority === pr; editPriority.append(opt);
+      }
+      editPriority.setAttribute('aria-label', 'タスクの優先度');
+      const editDue = el('input', 'input inline-input'); editDue.type = 'date'; editDue.value = task.dueDate ?? '';
+      editDue.setAttribute('aria-label', 'タスクの期限（空欄で期限なし）');
+      const editSave = el('button', 'button secondary', 'タスクの変更を保存'); editSave.type = 'submit';
+      editForm.append(editTitle, editAgent, editPriority, editDue, editSave);
+      editTask.addEventListener('click', () => { editForm.hidden = !editForm.hidden; });
+      editForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const before = task.title;
+        task.title = editTitle.value.trim();
+        task.agent = editAgent.value;
+        task.priority = editPriority.value;
+        if (editDue.value) task.dueDate = editDue.value; else delete task.dueDate;
+        project.updatedAt = todayJst();
+        project.logs.unshift({ at: todayJst(), agent: '統括AI', action: `タスク「${before}」を編集（担当: ${task.agent}／優先度: ${task.priority}${task.dueDate ? `／期限: ${task.dueDate}` : '／期限なし'}）`, result: '記録済み' });
+        saveProjects(projects); renderProject(project.id);
+      });
+      row.append(el('span', '', `${task.title}／担当: ${task.agent}／優先度: ${task.priority}${dueLabel}`), status, editTask, deleteTask);
+      taskCard.append(row, editForm);
     }
   } else {
     taskCard.append(el('p', '', 'タスクはまだありません。下のフォームから追加できます。'));
@@ -1139,7 +1250,7 @@ function renderProject(id: string): void {
   page.append(el('h2', '', '公開前チェック（Phase 5）'),
     el('p', 'lead', 'ビルド成功・テスト成功・必須機能の動作確認・セキュリティ確認・秘密情報の漏えい確認・無料利用条件の確認を終えてから、承認を経て公開します。'));
   const publishCard = el('div', 'card');
-  const checks = ['ビルド成功', 'テスト成功', '必須機能の動作確認', 'セキュリティ確認', '秘密情報の漏えい確認', '公開先の無料利用条件確認'];
+  const checks = PUBLISH_CHECKS;
   project.publishChecks = project.publishChecks ?? {};
   for (const check of checks) {
     const row = el('label', 'row');
